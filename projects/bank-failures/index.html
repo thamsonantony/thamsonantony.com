@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>When Banks Fail · Thamson Antony</title>
+<meta name="description" content="Interactive analysis of 90 years of FDIC bank failures against the Fed funds rate, the yield curve and industry health, refreshed daily from public APIs. By Thamson Antony Arockiasamy.">
+<link rel="icon" type="image/png" href="../../favicon.png?v=2">
+<style>
+:root { --cds-dur-slow: .45s; --cds-ease-out: cubic-bezier(.2,.8,.2,1); --font-anthropic-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif; color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #f5f5f7; color: #1d1d1f; }
+#dash-root { min-height: 100vh; }
+.dash-skeleton { background: #e8e8ed; border-radius: 8px; color: transparent !important; }
+.dash-skeleton > * { visibility: hidden; }
+
+/* ── site header: back button, tabs, data stamp ── */
+.site-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px max(20px, calc((100% - 1180px) / 2)); background: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.back-btn { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: 999px; background: #fff; color: #1d1d1f; text-decoration: none; font-size: 0.875rem; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.06); transition: transform .2s, box-shadow .2s; white-space: nowrap; }
+.back-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 8px 22px rgba(0,0,0,.08); }
+.back-btn svg { width: 16px; height: 16px; }
+.view-tabs { display: inline-flex; gap: 2px; padding: 3px; background: rgba(29,29,31,.07); border-radius: 999px; }
+.view-tabs button { font: inherit; font-size: 0.875rem; font-weight: 500; padding: 7px 18px; border: 0; background: transparent; color: #1d1d1f; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.view-tabs button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.16); font-weight: 600; }
+.asof { justify-self: end; font-size: 0.75rem; color: #6e6e73; text-align: right; display: inline-flex; align-items: center; gap: 6px; }
+.asof i { width: 7px; height: 7px; border-radius: 50%; background: #34c759; display: inline-block; }
+@media (max-width: 720px) {
+  .site-top { grid-template-columns: 1fr auto; }
+  .view-tabs { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  .back-btn span { display: none; }
+  .back-btn { padding: 9px 12px; }
+  .back-btn span.short { display: inline; }
+}
+.back-btn span.short { display: none; }
+@media (max-width: 720px) { .back-btn span.full { display: none; } .back-btn span.short { display: inline; } }
+[hidden] { display: none !important; }
+
+/* ── How it works ── */
+.how { gap: 40px; }
+.how-hero { text-align: center; padding: 32px 0 0; display: flex; flex-direction: column; align-items: center; }
+.how-hero h1 { font-weight: 700; font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem); letter-spacing: -0.025em; line-height: 1.06; margin: 0; }
+.how-hero p { color: var(--color-fg-muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.5; max-width: 44rem; margin: 18px auto 0; }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 12px; counter-reset: step; }
+.flow .bf-card { position: relative; padding: 22px; gap: 8px; }
+.flow .step { font-size: 0.75rem; font-weight: 600; }
+.flow h3 { font-size: 1.0625rem !important; }
+.flow p { margin: 0; font-size: 0.875rem; color: var(--color-fg-muted); line-height: 1.5; }
+.flow code, .how code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125em; background: rgba(29,29,31,.06); padding: 1px 6px; border-radius: 6px; }
+.how-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 20px; }
+.how .bf-card p, .how .bf-card li { font-size: 0.9375rem; line-height: 1.6; color: var(--color-fg); }
+.how .bf-card ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+.how .bf-card p { margin: 0; }
+.how .muted { color: var(--color-fg-muted) !important; }
+.defs { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 12px 20px; margin: 0; font-size: 0.9375rem; line-height: 1.55; }
+.defs dt { font-weight: 600; }
+.defs dd { margin: 0; color: var(--color-fg-muted); }
+@media (max-width: 560px) { .defs { grid-template-columns: 1fr; gap: 2px; } .defs dd { margin-bottom: 10px; } }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.stack span { font-size: 0.8125rem; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: rgba(29,29,31,.06); }
+.src-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.src-table th, .src-table td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(29,29,31,.08); vertical-align: top; }
+.src-table th { font-size: 0.75rem; color: var(--color-fg-muted); font-weight: 600; }
+.src-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-top">
+  <a class="back-btn" href="../../index.html#projects" aria-label="Back to thamsonantony.com">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    <span class="full">Back to website</span><span class="short">Back</span>
+  </a>
+  <div class="view-tabs" role="tablist" aria-label="View">
+    <button role="tab" id="tab-dashboard" aria-controls="view-dashboard" aria-selected="true">Dashboard</button>
+    <button role="tab" id="tab-how" aria-controls="view-how" aria-selected="false">How it works</button>
+  </div>
+  <div class="asof" id="asof"><i></i><span>Loading data…</span></div>
+</header>
+<div id="dash-root">
+<div id="view-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+<style>
+#dash-root { --dash-gutter: 0; }
+.bf { color-scheme: light;
+  --color-bg: #ffffff; --color-panel: #ffffff; --color-fg: #1d1d1f; --color-fg-muted: #6e6e73; --color-border-line: #d2d2d7;
+  --color-bad: #d70015; --color-ok: #248a3d; --color-warn: #b25000;
+  --cds-chart-grid: #e8e8ed; --cds-chart-axis: #c7c7cc; --cds-chart-reference: #86868b; --cds-chart-muted: #d2d2d7; --cds-chart-status-critical: #ff3b30;
+  --cds-surface-popover: #ffffff; --cds-border: #d2d2d7; --cds-text-secondary: #6e6e73; --cds-shadow-popover: 0 8px 28px rgba(0,0,0,.12);
+  background: #f5f5f7; padding-inline: max(20px, calc((100% - 1180px) / 2)); padding-top: 8px;
+  --bf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", var(--font-anthropic-sans), system-ui, sans-serif;
+  --bf-radius: 22px; --bf-track: color-mix(in srgb, var(--color-fg) 7%, transparent);
+  --bf-shadow: 0 1px 2px color-mix(in srgb, var(--color-fg) 6%, transparent), 0 10px 30px color-mix(in srgb, var(--color-fg) 7%, transparent);
+  font-family: var(--bf-font); color: var(--color-fg); display: flex; flex-direction: column; gap: 56px; padding-bottom: 48px; -webkit-font-smoothing: antialiased; }
+.bf-head { text-align: center; padding: 40px 0 8px; display: flex; flex-direction: column; align-items: center; }
+.bf-eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; margin: 0 0 10px; }
+.bf-head h1 { font-family: var(--bf-font); font-weight: 700; font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem); line-height: 1.06; letter-spacing: -0.025em; margin: 0; max-width: 18ch; }
+.bf-lede { color: var(--color-fg-muted); font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); line-height: 1.5; letter-spacing: -0.005em; margin: 20px auto 0; max-width: 46rem; }
+.bf-lede .bf-n { color: var(--color-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bf-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; padding: 10px 0; margin: -28px 0 -28px;
+  background: color-mix(in srgb, #f5f5f7 80%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+.bf-eras, .bf-toggle { display: inline-flex; gap: 2px; padding: 3px; background: var(--bf-track); border-radius: 999px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.bf-eras::-webkit-scrollbar { display: none; }
+.bf-eras-label { display: none; }
+.bf-eras button, .bf-toggle button { font: inherit; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; padding: 6px 14px; border: 0; background: transparent; color: var(--color-fg); border-radius: 999px; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.bf-eras button[aria-pressed="true"], .bf-toggle button[aria-pressed="true"] { background: var(--color-bg); box-shadow: 0 1px 3px color-mix(in srgb, var(--color-fg) 18%, transparent); font-weight: 600; }
+.bf-eras { border-radius: 16px; padding: 4px; }
+.bf-eras button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 14px; border-radius: 12px; line-height: 1.2; }
+.bf-eras .bf-yr { font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.bf-eras .bf-sig { font-size: 0.6875rem; font-weight: 500; color: var(--color-fg-muted); }
+.bf-eras button[aria-pressed="true"] .bf-sig { color: var(--color-fg); }
+.bf-chip { font: inherit; font-size: 0.8125rem; font-weight: 500; padding: 5px 12px; border: 0; background: var(--bf-track); color: var(--color-fg); border-radius: 999px; cursor: pointer; }
+.bf-section { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.bf-section > .bf-eyebrow { margin: 0 0 -14px; }
+.bf-section > h2 { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; margin: 0; max-width: 24ch; }
+.bf-section > .bf-sub { margin: -6px 0 4px; color: var(--color-fg-muted); font-size: 1.0625rem; line-height: 1.5; max-width: 62ch; }
+.bf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 20px; }
+.bf-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 20px; }
+.bf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 16px; }
+.bf-card { background: var(--color-panel); border: 1px solid color-mix(in srgb, var(--color-fg) 5%, transparent); border-radius: var(--bf-radius); box-shadow: var(--bf-shadow); padding: 28px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.bf-card h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.012em; margin: 0; }
+.bf-note { font-size: 0.875rem; color: var(--color-fg-muted); margin: 0; line-height: 1.45; }
+.bf-cardhead { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.bf-tile { padding: 24px; gap: 6px; }
+.bf-tile .bf-label { font-size: 0.8125rem; font-weight: 600; color: var(--color-fg-muted); }
+.bf-tile .bf-big { font-family: var(--bf-font); font-weight: 700; font-size: clamp(1.75rem, 1.2rem + 1.3vw, 2.4rem); line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.bf-tile .bf-small { font-size: 0.8125rem; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.bf-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8125rem; color: var(--color-fg-muted); }
+.bf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.bf-sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.bf-sw.line { height: 3px; width: 14px; border-radius: 2px; }
+.bf-chart { position: relative; width: 100%; }
+.bf-chart svg { display: block; overflow: visible; }
+#ch-waves { min-height: 340px; }
+#ch-curve { min-height: 260px; }
+#ch-map { min-height: 200px; }
+#ch-res { min-height: 260px; }
+.bf-mini { min-height: 170px; }
+.bf-axis text { fill: var(--color-fg-muted); font-size: 11px; font-family: var(--bf-font); }
+.bf-axis path, .bf-axis line { stroke: transparent; }
+.bf-gridl line { stroke: var(--cds-chart-grid); stroke-opacity: .6; }
+.bf-gridl path { display: none; }
+.bf-tick { font-size: 11px; font-family: var(--bf-font); }
+.bf-ann { font-size: 11px; font-weight: 600; fill: var(--color-fg-muted); font-family: var(--bf-font); }
+.bf-endlabel { font-size: 12px; font-weight: 600; fill: var(--color-fg); font-variant-numeric: tabular-nums; font-family: var(--bf-font); }
+.bf-tip { position: absolute; pointer-events: none; background: color-mix(in srgb, var(--cds-surface-popover) 86%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--cds-border); border-radius: 12px; box-shadow: var(--cds-shadow-popover); padding: 8px 12px; font-size: 0.8125rem; white-space: nowrap; z-index: 3; display: none; font-variant-numeric: tabular-nums; }
+.bf-tip .bf-tip-h { color: var(--cds-text-secondary); font-weight: 600; margin-bottom: 3px; }
+.bf-tip .bf-tip-r { display: flex; align-items: center; gap: 6px; }
+.bf-failed { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: inherit; color: var(--color-fg-muted); font-size: 0.8125rem; }
+.bf-dot { width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); display: inline-block; }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.bf-tablewrap { container-type: inline-size; max-height: 520px; overflow: auto; }
+.bf-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.bf-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: 600; padding: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-fg) 12%, transparent); z-index: 1; }
+.bf-table th button { all: unset; cursor: pointer; display: block; padding: 10px 12px; color: var(--color-fg-muted); font-size: 0.75rem; }
+.bf-table th[aria-sort] button { color: var(--color-fg); }
+.bf-table td { padding: 11px 12px; border-bottom: 1px solid color-mix(in srgb, var(--color-fg) 6%, transparent); vertical-align: top; }
+.bf-table tbody tr { transition: background .15s; }
+.bf-table tbody tr:hover { background: var(--bf-track); }
+.bf-table td:first-child { font-weight: 500; }
+.bf-table .num { text-align: right; }
+.bf-table th.num button { text-align: right; }
+@container (max-width: 640px) { .bf-opt { display: none; } }
+.bf-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bf-tools input { font: inherit; font-size: 0.9375rem; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--bf-track); color: var(--color-fg); min-width: 0; flex: 1 1 12rem; max-width: 24rem; outline: none; }
+.bf-tools input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-fg) 15%, transparent); }
+.bf-foot { font-size: 0.75rem; color: var(--color-fg-muted); line-height: 1.6; border-top: 1px solid color-mix(in srgb, var(--color-fg) 10%, transparent); padding-top: 20px; max-width: 72ch; }
+.bf-foot p { margin: 0 0 8px; }
+.bf-insight { font-size: 1.0625rem; line-height: 1.5; margin: 0; letter-spacing: -0.005em; }
+.bf-tile-box { cursor: pointer; }
+.bf-tile-box rect { transition: fill-opacity .2s; }
+.bf-tile-box:hover rect { stroke: var(--color-fg); }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-card { animation: bf-rise var(--cds-dur-slow) var(--cds-ease-out) both; }
+  @keyframes bf-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="bf">
+  <header class="bf-head" id="top">
+    <h1>When banks fail.</h1>
+    <p class="bf-lede">
+      Since 1934, <span class="bf-n" data-source="era_summary" data-where="era=all" data-field="failures">—</span> FDIC-insured banks and thrifts have failed, and they fail in waves:
+      <span class="bf-n" data-source="era_summary" data-where="era=sl" data-field="share_of_all_pct">—</span>% of all failures came in the 1980–94 S&amp;L and banking crisis.
+      The largest single failure was <span class="bf-n" data-source="era_summary" data-where="era=all" data-field="largest_bank">—</span>
+      ($<span class="bf-n" data-source="era_summary" data-where="era=all" data-field="largest_assets_b">—</span>B in assets).
+      Meanwhile the industry consolidated from <span class="bf-n" data-source="industry_peak" data-row="0" data-field="peak_institutions">—</span> institutions in
+      <span class="bf-n" data-source="industry_peak" data-row="0" data-field="peak_year">—</span> to
+      <span class="bf-n" data-source="industry_peak" data-row="0" data-field="latest_institutions">—</span> in
+      <span class="bf-n" data-source="industry_peak" data-row="0" data-field="latest_year">—</span>.
+    </p>
+  </header>
+
+  <div class="bf-bar"><div class="bf-eras" id="eras" role="group" aria-label="Era">
+    <span class="bf-eras-label">Era</span>
+    <button data-era="all"><span class="bf-yr">1934–2026</span><span class="bf-sig">Full history</span></button>
+    <button data-era="early"><span class="bf-yr">1934–1979</span><span class="bf-sig">Post-Depression calm</span></button>
+    <button data-era="sl"><span class="bf-yr">1980–1994</span><span class="bf-sig">S&amp;L crisis</span></button>
+    <button data-era="calm"><span class="bf-yr">1995–2006</span><span class="bf-sig">Great Moderation</span></button>
+    <button data-era="gfc"><span class="bf-yr">2007–2014</span><span class="bf-sig">Great Recession</span></button>
+    <button data-era="recent"><span class="bf-yr">2015–2026</span><span class="bf-sig">Rate-shock era</span></button>
+  </div></div>
+
+  <section class="bf-section" id="headline">
+    <div class="bf-tiles">
+      <div class="bf-card bf-tile" id="kpi-failures">
+        <div class="bf-label">Bank failures · <span class="bf-era-name">All years</span></div>
+        <div class="bf-big" data-kpi="failures" data-source="era_summary" data-where="era=all" data-field="failures">—</div>
+        <div class="bf-small"><span data-kpi="per_year" data-source="era_summary" data-where="era=all" data-field="per_year">—</span> per year on average</div>
+      </div>
+      <div class="bf-card bf-tile" id="kpi-assets">
+        <div class="bf-label">Assets of failed banks</div>
+        <div class="bf-big">$<span data-kpi="assets_b" data-source="era_summary" data-where="era=all" data-field="assets_b">—</span>B</div>
+        <div class="bf-small">Not adjusted for inflation</div>
+      </div>
+      <div class="bf-card bf-tile" id="kpi-cost">
+        <div class="bf-label">Cost to the deposit insurance fund</div>
+        <div class="bf-big">$<span data-kpi="cost_b" data-source="era_summary" data-where="era=all" data-field="cost_b">—</span>B</div>
+        <div class="bf-small">Estimated loss on failures with a published cost</div>
+      </div>
+      <div class="bf-card bf-tile" id="kpi-loss">
+        <div class="bf-label">Loss rate</div>
+        <div class="bf-big"><span data-kpi="loss_rate_pct" data-source="era_summary" data-where="era=all" data-field="loss_rate_pct">—</span>%</div>
+        <div class="bf-small">Cost ÷ assets of failed banks</div>
+      </div>
+      <div class="bf-card bf-tile" id="kpi-peak">
+        <div class="bf-label">Worst year</div>
+        <div class="bf-big" data-kpi="peak_year" data-source="era_summary" data-where="era=all" data-field="peak_year">—</div>
+        <div class="bf-small"><span data-kpi="peak_failures" data-source="era_summary" data-where="era=all" data-field="peak_failures">—</span> failures that year</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bf-section" id="waves">
+    <p class="bf-eyebrow">Ninety years</p>
+    <h2>Failures come in waves. The waves follow rates.</h2>
+    <p class="bf-sub">Bars show failures per year. The line is the average Fed funds rate, and shaded bands are recessions. Switch to assets to see how 2008 and 2023 dwarf the S&amp;L crisis in dollar terms even with far fewer failures.</p>
+    <div class="bf-card" id="card-waves">
+      <div class="bf-cardhead">
+        <div class="bf-legend" id="lg-waves">
+          <span><i class="bf-sw" id="sw-bars"></i><span id="lg-bars-label">Bank failures per year</span></span>
+          <span><i class="bf-sw line" id="sw-ff"></i>Fed funds rate (right axis)</span>
+          <span><i class="bf-sw" style="background: var(--cds-chart-grid)"></i>Recession</span>
+        </div>
+        <div class="bf-toggle" role="group" aria-label="Measure">
+          <button data-mode="count" aria-pressed="true">Count</button>
+          <button data-mode="assets" aria-pressed="false">Failed assets</button>
+        </div>
+      </div>
+      <div class="bf-chart" id="ch-waves" data-source="by_year rates"></div>
+    </div>
+  </section>
+
+  <section class="bf-section" id="curve">
+    <p class="bf-eyebrow">Early warning</p>
+    <h2>The yield curve saw it coming.</h2>
+    <p class="bf-sub">When short-term rates rise above long-term rates (an inverted yield curve), bank funding costs climb faster than loan yields, and recessions have tended to follow.</p>
+    <div class="bf-grid">
+      <div class="bf-card">
+        <h3>10-year minus 2-year Treasury spread</h3>
+        <p class="bf-note">Monthly average, percentage points. Red areas are inversions, grey bands are recessions.</p>
+        <div class="bf-chart" id="ch-curve" data-source="rates"></div>
+      </div>
+      <div class="bf-card">
+        <h3>Inversion episodes since 1976</h3>
+        <p class="bf-insight" id="inv-insight">
+          <span data-source="inversion_stats" data-row="0" data-field="followed_24m">—</span> of
+          <span data-source="inversion_stats" data-row="0" data-field="episodes">—</span> inversions were followed by a recession within two years, on average
+          <span data-source="inversion_stats" data-row="0" data-field="avg_lead_months">—</span> months after the curve first inverted. The latest, starting
+          <span data-source="inversion_stats" data-row="0" data-field="latest_start">—</span>, <span id="inv-latest-word">—</span>.
+        </p>
+        <div class="bf-tablewrap" style="max-height: none">
+          <table class="bf-table" id="tb-inv" data-source="inversions" data-row-key="start">
+            <thead><tr>
+              <th data-field="start"><button>Began</button></th>
+              <th data-field="end"><button>Ended</button></th>
+              <th data-field="deepest_pts" class="num"><button>Deepest (pts)</button></th>
+              <th data-field="recession_start"><button>Next recession</button></th>
+              <th data-field="lead_months" class="num"><button>Lead (months)</button></th>
+              <th data-field="failures_next_3y" class="num"><button>Failures, next 3 yrs</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="bf-note">Episodes merge inverted months less than 6 months apart. A blank recession cell means none began within 36 months.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bf-section" id="where">
+    <p class="bf-eyebrow">Geography</p>
+    <h2>Where banks failed. How they were rescued.</h2>
+    <div class="bf-grid">
+      <div class="bf-card">
+        <div class="bf-cardhead">
+          <h3>Failures by state · <span class="bf-era-name">All years</span></h3>
+          <button class="bf-chip" id="state-chip" hidden></button>
+        </div>
+        <p class="bf-note">Darker tiles had more failures. Click a state to filter the failure explorer below.</p>
+        <div class="bf-chart" id="ch-map" data-source="by_state"></div>
+      </div>
+      <div class="bf-card">
+        <h3>How failed banks were resolved, by decade</h3>
+        <p class="bf-note">Share of failures. Deals where a healthy bank buys the failed one (purchase &amp; assumption) replaced straight depositor payouts.</p>
+        <div class="bf-legend" id="lg-res" data-source="resolution_mix"></div>
+        <div class="bf-chart" id="ch-res" data-source="resolution_mix"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bf-section" id="industry">
+    <p class="bf-eyebrow">The industry</p>
+    <h2>Fewer banks. Stronger balance sheets.</h2>
+    <p class="bf-sub">FDIC-insured institutions per year. Profitability (return on assets) goes negative in crises, and capital (equity to assets) has roughly doubled since the 1980s.</p>
+    <div class="bf-grid3">
+      <div class="bf-card"><h3>Insured institutions</h3><p class="bf-note">Commercial banks, plus savings institutions from 1984</p><div class="bf-chart bf-mini" id="ch-inst" data-source="industry_ratios"></div></div>
+      <div class="bf-card"><h3>Return on assets</h3><p class="bf-note">Net income ÷ total assets, %</p><div class="bf-chart bf-mini" id="ch-roa" data-source="industry_ratios"></div></div>
+      <div class="bf-card"><h3>Equity to assets</h3><p class="bf-note">Total equity capital ÷ total assets, %</p><div class="bf-chart bf-mini" id="ch-eq" data-source="industry_ratios"></div></div>
+    </div>
+  </section>
+
+  <section class="bf-section" id="explorer">
+    <p class="bf-eyebrow">Explore</p>
+    <h2>Every failure, searchable.</h2>
+    <div class="bf-card">
+      <div class="bf-tools">
+        <input type="search" id="search" placeholder="Search bank or city" aria-label="Search bank or city">
+        <span class="bf-note">Era: <span class="bf-era-name">All years</span></span>
+        <button class="bf-chip" id="state-chip2" hidden></button>
+      </div>
+      <p class="bf-note" id="tb-note">Largest failures first. Sort by any column; up to 200 rows are shown.</p>
+      <div class="bf-tablewrap">
+        <table class="bf-table" id="tb-fail" data-source="failures" data-row-key="id">
+          <thead><tr>
+            <th data-field="bank" data-k="bank"><button>Bank</button></th>
+            <th data-field="city_state" data-k="city_state" class="bf-opt"><button>Location</button></th>
+            <th data-field="fail_date" data-k="fail_date"><button>Failed</button></th>
+            <th data-field="assets_musd" data-k="assets_musd" class="num"><button>Assets ($M)</button></th>
+            <th data-field="cost_musd" data-k="cost_musd" class="num"><button>Cost ($M)</button></th>
+            <th data-field="resolution" data-k="resolution" class="bf-opt"><button>Resolution</button></th>
+            <th data-field="charter" data-k="charter" class="bf-opt"><button>Charter</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bf-foot" id="notes">
+    <p><strong>Sources.</strong> FDIC BankFind Suite (failures and historical industry totals) and Federal Reserve Economic Data, FRED (Fed funds rate, 10-year minus 2-year Treasury spread, NBER recession indicator).</p>
+    <p><strong>Definitions.</strong> "Failures" are closed banks and thrifts, including those resolved by the FSLIC and RTC. Open-bank assistance transactions, such as the 2008–09 systemic-risk assistance to Citigroup and Bank of America, are excluded from all figures. Dollar figures are nominal. FDIC cost estimates are generally available from the 1980s onward, so cost and loss rate cover only failures with a published estimate. The state map omits Guam and the US Virgin Islands.</p>
+    <p>Built by Thamson Antony Arockiasamy · Business &amp; data analytics</p>
+  </footer>
+</div>
+
+</div>
+<div id="view-how" role="tabpanel" aria-labelledby="tab-how" hidden>
+<div class="bf how">
+  <section class="how-hero">
+    <p class="bf-eyebrow">How it works</p>
+    <h1>From public APIs to your screen, every day.</h1>
+    <p>This dashboard answers one question: when do US banks fail, and could the rate cycle have warned us? It is rebuilt automatically from government data, so it stays current without anyone touching it.</p>
+  </section>
+
+  <section class="bf-section">
+    <p class="bf-eyebrow">The pipeline</p>
+    <h2>Five steps, fully automated.</h2>
+    <div class="flow">
+      <div class="bf-card"><span class="step bf-eyebrow">Step 1 · Extract</span><h3>Public APIs</h3><p>The FDIC BankFind API supplies every failure since 1934 and annual industry totals. FRED supplies monthly rates and the recession flag.</p></div>
+      <div class="bf-card"><span class="step bf-eyebrow">Step 2 · Transform</span><h3>Python ETL</h3><p><code>fetch_data.py</code> cleans dates, converts dollars to millions, maps resolution and charter codes to plain labels, and merges six rate series by month.</p></div>
+      <div class="bf-card"><span class="step bf-eyebrow">Step 3 · Schedule</span><h3>GitHub Actions</h3><p>A workflow runs the script every morning. If any number changed, it commits the new CSV files back to the website’s repository.</p></div>
+      <div class="bf-card"><span class="step bf-eyebrow">Step 4 · Serve</span><h3>Static hosting</h3><p>The site is static: three small CSV files and one HTML page. No server and no database, so it loads fast and costs nothing to run.</p></div>
+      <div class="bf-card"><span class="step bf-eyebrow">Step 5 · Analyse &amp; draw</span><h3>In the browser</h3><p>On load, JavaScript computes every metric from the raw rows, from era totals to inversion episodes, and D3.js draws each chart responsively.</p></div>
+    </div>
+    <p class="bf-note" id="how-asof"></p>
+  </section>
+
+  <section class="bf-section">
+    <p class="bf-eyebrow">Data sources</p>
+    <h2>Three public datasets.</h2>
+    <div class="bf-card">
+      <div class="src-wrap">
+        <table class="src-table">
+          <thead><tr><th>Source</th><th>What it provides</th><th>Grain</th><th>Coverage</th></tr></thead>
+          <tbody>
+            <tr><td><strong>FDIC BankFind · Failures</strong></td><td>Name, location, failure date, assets, deposits, estimated cost to the insurance fund, resolution method, charter class</td><td>One row per failure</td><td>1934 to today</td></tr>
+            <tr><td><strong>FDIC BankFind · Historical summary</strong></td><td>Number of insured institutions, total assets, deposits, net income, equity capital</td><td>Annual, national</td><td>1934 to last full year</td></tr>
+            <tr><td><strong>FRED, St. Louis Fed</strong></td><td>Fed funds rate (FEDFUNDS), 10y–2y Treasury spread (T10Y2Y), 10-year yield, unemployment, 30-year mortgage rate, NBER recession indicator (USREC)</td><td>Monthly average</td><td>1954 to last full month</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="bf-section">
+    <p class="bf-eyebrow">Method</p>
+    <h2>How each number is calculated.</h2>
+    <div class="bf-card">
+      <dl class="defs">
+        <dt>Bank failures</dt><dd>Banks and thrifts closed by regulators, including those resolved by the FSLIC and RTC during the S&amp;L crisis. Open-bank assistance (such as the 2008–09 systemic-risk support to Citigroup and Bank of America) is excluded, because those banks did not fail.</dd>
+        <dt>Failed-bank assets</dt><dd>Total assets of failed banks at their last report before failure. Nominal dollars, not adjusted for inflation.</dd>
+        <dt>Cost &amp; loss rate</dt><dd>Cost is the FDIC’s estimated loss to the deposit insurance fund. Loss rate = cost ÷ assets, using only failures that have a published cost estimate (generally from the 1980s onward).</dd>
+        <dt>Eras</dt><dd>Six periods chosen around known regimes: post-Depression calm, the S&amp;L crisis, the Great Moderation, the Great Recession and the post-2015 rate-shock era. Every card, the map and the explorer recompute for the selected era.</dd>
+        <dt>Inversion episodes</dt><dd>Consecutive months where the 10y–2y spread averages below zero, merging runs less than six months apart. For each episode the page finds the next recession start within 36 months, the lead time, and failures in the following three years.</dd>
+        <dt>Return on assets</dt><dd>Industry net income ÷ total assets for the year.</dd>
+        <dt>Equity to assets</dt><dd>Industry equity capital ÷ total assets, a simple measure of how well capitalised banks are.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="how-cols">
+    <div class="bf-card">
+      <h3>Built with</h3>
+      <div class="stack"><span>Python</span><span>REST APIs</span><span>ETL</span><span>GitHub Actions</span><span>CSV</span><span>JavaScript</span><span>D3.js</span><span>HTML &amp; CSS</span><span>Responsive design</span><span>Data storytelling</span></div>
+      <p class="muted">No BI licence or server needed: the same analysis I would build in Power BI or Tableau, delivered as an open, self-updating web page.</p>
+    </div>
+    <div class="bf-card">
+      <h3>Limitations</h3>
+      <ul>
+        <li>Dollar figures are nominal, so recent failures look larger than older ones of similar real size.</li>
+        <li>FDIC cost estimates are revised over time and missing for most pre-1980s failures.</li>
+        <li>Savings institutions are included in industry counts only from 1984.</li>
+        <li>An inverted yield curve is a correlation, not a cause. The 2022–24 inversion is the reminder that signals can miss.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="bf-foot">
+    <p>Analysis and build by Thamson Antony Arockiasamy. Data: FDIC BankFind Suite and Federal Reserve Economic Data (FRED). This page is an independent portfolio project and is not affiliated with the FDIC or the Federal Reserve.</p>
+  </footer>
+</div>
+</div>
+</div>
+<script src="assets/d3.v7.9.0.min.js"></script>
+<script>
+(function () {
+  var FILES = { failures: 'data/failures.csv', rates: 'data/rates.csv', industry: 'data/industry.csv' };
+  var RAW = {}, state = 'loading', cache = {}, calcs = {}, subs = [];
+  var defaults = { era: 'all', state: null }, params = Object.assign({}, defaults);
+  function get(id) {
+    if (cache[id]) return cache[id];
+    if (FILES[id]) {
+      if (state !== 'ok') return { status: state, data: [] };
+      var r = d3.csvParse(RAW[id]);
+      return (cache[id] = { status: 'ok', data: r, rows: r, columns: r.columns, meta: [] });
+    }
+    var c = calcs[id];
+    if (!c) return { status: 'missing', data: [] };
+    var ins = c.inputs.map(get);
+    var bad = ins.find(function (x) { return x.status !== 'ok'; });
+    if (bad) return { status: bad.status, data: [] };
+    try {
+      var out = c.fn.apply(null, ins.map(function (x) { return x.data; }));
+      return (cache[id] = { status: 'ok', data: out, rows: out, meta: [] });
+    } catch (e) { console.error(id, e); return (cache[id] = { status: 'error', data: [] }); }
+  }
+  function run() {
+    if (document.getElementById('view-dashboard').hidden) return;
+    subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+  }
+  window.dash = {
+    data: get,
+    calc: function (id, o) { calcs[id] = o; },
+    onData: function (f) { subs.push(f); try { f(); } catch (e) { console.error(e); } },
+    params: function () { return params; },
+    setParams: function (o) { Object.assign(params, o); run(); },
+    resetParams: function () { params = Object.assign({}, defaults); run(); },
+    setLink: function () {}, refresh: function () {}, loader: function () {},
+    colors: ['#0071e3', '#ff9f0a', '#34c759', '#af52de', '#ff375f', '#5ac8fa', '#ffcc00', '#8e8e93'],
+  };
+  window.__bfRun = run;
+  var bust = '?v=' + Math.floor(Date.now() / 36e5);
+  Promise.all(Object.keys(FILES).map(function (id) {
+    return fetch(FILES[id] + bust).then(function (r) { if (!r.ok) throw new Error(id + ' ' + r.status); return r.text(); }).then(function (t) { RAW[id] = t; });
+  })).then(function () { state = 'ok'; cache = {}; run(); })
+    .catch(function (e) { console.error(e); state = 'error'; cache = {}; run(); });
+
+  fetch('data/meta.json' + bust).then(function (r) { return r.json(); }).then(function (m) {
+    var d = new Date(m.updated_at);
+    var txt = 'Data refreshed ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    document.querySelector('#asof span').textContent = txt;
+    document.getElementById('how-asof').textContent = txt + ' · latest failure on record ' + m.latest_failure + ' · rates through ' + String(m.latest_rates_month).slice(0, 7) + ' · industry totals through ' + m.latest_industry_year + '.';
+  }).catch(function () { document.querySelector('#asof span').textContent = 'Public FDIC & FRED data'; });
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(run, 120); });
+})();
+</script>
+<script>
+dash.calc('by_year', {
+  title: 'Failures per year',
+  description: 'Bank failures (excluding open-bank assistance), failed assets and cost in $B, average Fed funds rate and recession months, per year.',
+  inputs: ['failures', 'rates'],
+  fn: (failures, rates) => {
+    const out = [];
+    for (let y = 1934; y <= 2026; y++) out.push({ year: y, failures: 0, assets_b: 0, cost_b: 0, fed_funds: null, recession_months: 0 });
+    for (const f of failures) {
+      const r = out[Number(f.year) - 1934];
+      if (f.type !== 'Failure' || !r) continue;
+      r.failures += 1;
+      r.assets_b += (Number(f.assets_musd) || 0) / 1000;
+      r.cost_b += (Number(f.cost_musd) || 0) / 1000;
+    }
+    const ff = {};
+    for (const m of rates) {
+      const y = Number(String(m.month).slice(0, 4)), r = out[y - 1934];
+      if (!r) continue;
+      if (Number(m.recession) === 1) r.recession_months += 1;
+      if (m.fed_funds !== '' && m.fed_funds != null) (ff[y] = ff[y] || []).push(Number(m.fed_funds));
+    }
+    for (const r of out) {
+      r.assets_b = Math.round(r.assets_b * 10) / 10;
+      r.cost_b = Math.round(r.cost_b * 10) / 10;
+      const v = ff[r.year];
+      r.fed_funds = v ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 100) / 100 : null;
+    }
+    return out;
+  },
+});
+
+dash.calc('era_summary', {
+  title: 'Failure totals by era',
+  description: 'Failures, failed assets ($B), cost ($B), loss rate and worst year for each era; loss rate uses only failures with a cost estimate.',
+  inputs: ['failures'],
+  fn: (failures) => {
+    const ERAS = [['all', 1934, 2026], ['early', 1934, 1979], ['sl', 1980, 1994], ['calm', 1995, 2006], ['gfc', 2007, 2014], ['recent', 2015, 2026]];
+    const fails = failures.filter((f) => f.type === 'Failure');
+    return ERAS.map(([era, from, to]) => {
+      const rows = fails.filter((f) => Number(f.year) >= from && Number(f.year) <= to);
+      let assets = 0, cost = 0, costed = 0, big = null;
+      const per = {};
+      for (const f of rows) {
+        const a = Number(f.assets_musd) || 0;
+        assets += a;
+        if (f.cost_musd !== '' && f.cost_musd != null) { cost += Number(f.cost_musd); costed += a; }
+        per[f.year] = (per[f.year] || 0) + 1;
+        if (!big || a > (Number(big.assets_musd) || 0)) big = f;
+      }
+      const peak = Object.entries(per).sort((a, b) => b[1] - a[1])[0] || [null, 0];
+      return {
+        era, from, to, failures: rows.length,
+        per_year: Math.round(rows.length / (to - from + 1) * 10) / 10,
+        share_of_all_pct: Math.round(rows.length / fails.length * 1000) / 10,
+        assets_b: Math.round(assets / 100) / 10,
+        cost_b: costed ? Math.round(cost / 100) / 10 : null,
+        loss_rate_pct: costed ? Math.round(cost / costed * 1000) / 10 : null,
+        peak_year: peak[0] ? Number(peak[0]) : null,
+        peak_failures: peak[1],
+        largest_bank: big ? big.bank : null,
+        largest_assets_b: big ? Math.round(Number(big.assets_musd) / 100) / 10 : null,
+      };
+    });
+  },
+});
+
+dash.calc('by_state', {
+  title: 'Failures by state and era',
+  description: 'Count of failures and failed assets ($B) per state, for each era.',
+  inputs: ['failures'],
+  fn: (failures) => {
+    const ERAS = { all: [1934, 2026], early: [1934, 1979], sl: [1980, 1994], calm: [1995, 2006], gfc: [2007, 2014], recent: [2015, 2026] };
+    const out = {};
+    for (const f of failures) {
+      if (f.type !== 'Failure') continue;
+      const y = Number(f.year);
+      for (const [era, [a, b]] of Object.entries(ERAS)) {
+        if (y < a || y > b) continue;
+        const k = era + '|' + f.state;
+        const r = out[k] || (out[k] = { era, state: f.state, failures: 0, assets_b: 0 });
+        r.failures += 1;
+        r.assets_b += (Number(f.assets_musd) || 0) / 1000;
+      }
+    }
+    return Object.values(out).map((r) => ({ ...r, assets_b: Math.round(r.assets_b * 10) / 10 }));
+  },
+});
+
+dash.calc('resolution_mix', {
+  title: 'Resolution method by decade',
+  description: 'Failures per decade by how the FDIC resolved them, with each method’s share of that decade.',
+  inputs: ['failures'],
+  fn: (failures) => {
+    const by = {}, totals = {};
+    for (const f of failures) {
+      if (f.type !== 'Failure') continue;
+      const decade = Math.floor(Number(f.year) / 10) * 10 + 's';
+      const k = decade + '|' + f.resolution;
+      by[k] = (by[k] || 0) + 1;
+      totals[decade] = (totals[decade] || 0) + 1;
+    }
+    return Object.entries(by).map(([k, n]) => {
+      const [decade, resolution] = k.split('|');
+      return { decade, resolution, failures: n, share_pct: Math.round(n / totals[decade] * 1000) / 10 };
+    }).sort((a, b) => a.decade.localeCompare(b.decade) || b.failures - a.failures);
+  },
+});
+
+dash.calc('inversions', {
+  title: 'Yield-curve inversion episodes',
+  description: 'Runs of months with a negative 10y–2y spread (gaps under 6 months merged), the next recession within 36 months, and failures in the 36 months after.',
+  inputs: ['rates', 'failures'],
+  fn: (rates, failures) => {
+    const idx = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
+    const m = rates.filter((r) => r.spread_10y_2y !== '' && r.spread_10y_2y != null)
+      .map((r) => ({ month: String(r.month).slice(0, 7), s: Number(r.spread_10y_2y) }));
+    const eps = [];
+    m.forEach((r, i) => {
+      if (r.s >= 0) return;
+      const last = eps[eps.length - 1];
+      if (last && i - last.endI <= 6) last.endI = i; else eps.push({ startI: i, endI: i });
+    });
+    const recStarts = [];
+    for (let i = 1; i < rates.length; i++) {
+      if (Number(rates[i].recession) === 1 && Number(rates[i - 1].recession) === 0) recStarts.push(String(rates[i].month).slice(0, 7));
+    }
+    const failMonths = failures.filter((f) => f.type === 'Failure').map((f) => idx(String(f.fail_date).slice(0, 7)));
+    return eps.map((e) => {
+      const start = m[e.startI].month, s0 = idx(start);
+      let deepest = 0;
+      for (let i = e.startI; i <= e.endI; i++) deepest = Math.min(deepest, m[i].s);
+      const rec = recStarts.find((r) => idx(r) >= s0 && idx(r) - s0 <= 36) || null;
+      return {
+        start, end: m[e.endI].month,
+        deepest_pts: Math.round(deepest * 100) / 100,
+        recession_start: rec,
+        lead_months: rec ? idx(rec) - s0 : null,
+        failures_next_3y: failMonths.filter((x) => x >= s0 && x < s0 + 36).length,
+      };
+    });
+  },
+});
+
+dash.calc('inversion_stats', {
+  title: 'Inversion hit rate',
+  description: 'How many inversion episodes were followed by a recession within 24 months, and the average lead time.',
+  inputs: ['inversions'],
+  fn: (inversions) => {
+    const hit = inversions.filter((e) => e.lead_months != null && e.lead_months <= 24);
+    const last = inversions[inversions.length - 1];
+    return [{
+      episodes: inversions.length,
+      followed_24m: hit.length,
+      avg_lead_months: hit.length ? Math.round(hit.reduce((a, e) => a + e.lead_months, 0) / hit.length) : null,
+      latest_start: last ? last.start : null,
+      latest_followed: last ? last.recession_start != null : null,
+    }];
+  },
+});
+
+dash.calc('industry_ratios', {
+  title: 'Industry size and ratios',
+  description: 'Insured institutions, total assets ($T), return on assets (%) and equity to assets (%) per year.',
+  inputs: ['industry'],
+  fn: (industry) => industry.map((r) => {
+    const a = Number(r.assets_busd), ni = Number(r.net_income_busd);
+    const eq = r.equity_busd === '' || r.equity_busd == null ? null : Number(r.equity_busd);
+    return {
+      year: Number(r.year),
+      institutions: Number(r.institutions),
+      assets_t: Math.round(a / 10) / 100,
+      roa_pct: a ? Math.round(ni / a * 10000) / 100 : null,
+      equity_pct: eq != null && a ? Math.round(eq / a * 1000) / 10 : null,
+    };
+  }),
+});
+
+dash.calc('industry_peak', {
+  title: 'Industry consolidation',
+  description: 'The year with the most insured institutions, and the latest year’s count.',
+  inputs: ['industry'],
+  fn: (industry) => {
+    let peak = null, last = null;
+    for (const r of industry) {
+      if (!peak || Number(r.institutions) > Number(peak.institutions)) peak = r;
+      if (!last || Number(r.year) > Number(last.year)) last = r;
+    }
+    return [{
+      peak_year: Number(peak.year), peak_institutions: Number(peak.institutions),
+      latest_year: Number(last.year), latest_institutions: Number(last.institutions),
+    }];
+  },
+});
+</script>
+
+<script>
+(() => {
+  const ERA_YEARS = { all: [1934, 2026], early: [1934, 1979], sl: [1980, 1994], calm: [1995, 2006], gfc: [2007, 2014], recent: [2015, 2026] };
+  const ERA_NAME = { all: '1934–2026', early: '1934–1979 · Post-Depression calm', sl: '1980–1994 · S&L crisis', calm: '1995–2006 · Great Moderation', gfc: '2007–2014 · Great Recession', recent: '2015–2026 · Rate-shock era' };
+  const TILES = {
+    AK: [0, 0], ME: [10, 0],
+    WI: [5, 1], VT: [9, 1], NH: [10, 1],
+    WA: [0, 2], ID: [1, 2], MT: [2, 2], ND: [3, 2], MN: [4, 2], IL: [5, 2], MI: [6, 2], NY: [8, 2], MA: [9, 2],
+    OR: [0, 3], NV: [1, 3], WY: [2, 3], SD: [3, 3], IA: [4, 3], IN: [5, 3], OH: [6, 3], PA: [7, 3], NJ: [8, 3], CT: [9, 3], RI: [10, 3],
+    CA: [0, 4], UT: [1, 4], CO: [2, 4], NE: [3, 4], MO: [4, 4], KY: [5, 4], WV: [6, 4], VA: [7, 4], MD: [8, 4], DE: [9, 4],
+    AZ: [1, 5], NM: [2, 5], KS: [3, 5], AR: [4, 5], TN: [5, 5], NC: [6, 5], SC: [7, 5], DC: [8, 5],
+    OK: [3, 6], LA: [4, 6], MS: [5, 6], AL: [6, 6], GA: [7, 6],
+    HI: [0, 7], TX: [3, 7], FL: [8, 7], PR: [10, 7],
+  };
+  const RES_ORDER = ['Acquired (purchase & assumption)', 'Insured deposits transferred', 'Depositors paid out', 'Open-bank assistance'];
+
+  const fc = d3.format(','), f1 = d3.format(',.1f'), f2 = d3.format('.2f');
+  const fmtMoneyB = (v) => '$' + (v >= 100 ? d3.format(',.0f')(v) : f1(v)) + 'B';
+  let mode = 'count';
+  let sortKey = 'assets_musd', sortDir = -1;
+  const era = () => (ERA_YEARS[dash.params().era] ? dash.params().era : 'all');
+  const PALETTE = ['#0071e3', '#ff9f0a', '#34c759', '#af52de', '#ff375f', '#5ac8fa', '#ffcc00', '#8e8e93'];
+  const C = (i) => PALETTE[i % PALETTE.length];
+
+  function status(ids) {
+    let s = 'ok';
+    for (const id of ids) {
+      const st = dash.data(id).status;
+      if (st === 'error' || st === 'connect' || st === 'declined' || st === 'missing') return 'error';
+      if (st !== 'ok') s = 'loading';
+    }
+    return s;
+  }
+  function prep(box, ids) {
+    box.replaceChildren();
+    const st = status(ids);
+    box.classList.toggle('dash-skeleton', st === 'loading');
+    if (st === 'error') {
+      const d = document.createElement('div');
+      d.className = 'bf-failed';
+      const dot = document.createElement('span'); dot.className = 'bf-dot';
+      d.append(dot, document.createTextNode('Failed to load'));
+      box.appendChild(d);
+    }
+    return st === 'ok';
+  }
+  function textW(svg, strs) {
+    const t = svg.append('text').attr('class', 'bf-tick');
+    let m = 0;
+    for (const s of strs) { t.text(s); m = Math.max(m, t.node().getComputedTextLength()); }
+    t.remove();
+    return m;
+  }
+  function makeTip(box) {
+    const tip = document.createElement('div');
+    tip.className = 'bf-tip';
+    box.appendChild(tip);
+    return {
+      show(x, y, head, lines) {
+        tip.replaceChildren();
+        const h = document.createElement('div'); h.className = 'bf-tip-h'; h.textContent = head; tip.appendChild(h);
+        for (const [color, label, value] of lines) {
+          const r = document.createElement('div'); r.className = 'bf-tip-r';
+          if (color) { const s = document.createElement('i'); s.className = 'bf-sw'; s.style.background = color; r.appendChild(s); }
+          r.appendChild(document.createTextNode(label + (value != null ? ': ' + value : '')));
+          tip.appendChild(r);
+        }
+        tip.style.display = 'block';
+        const bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+        let left = x + 14; if (left + tw > bw) left = Math.max(0, x - tw - 14);
+        tip.style.left = left + 'px';
+        tip.style.top = Math.max(0, y - th - 8) + 'px';
+      },
+      hide() { tip.style.display = 'none'; },
+    };
+  }
+  function cleanAxis(g) { g.attr('font-size', null).attr('font-family', null).attr('class', 'bf-axis'); }
+  function recessionSpans(rates, from, to) {
+    const spans = []; let cur = null;
+    for (const m of rates) {
+      const ym = String(m.month); const t = Number(ym.slice(0, 4)) + (Number(ym.slice(5, 7)) - 1) / 12;
+      if (t < from || t > to + 1) continue;
+      if (Number(m.recession) === 1) { if (!cur) { cur = [t, t + 1 / 12]; spans.push(cur); } else cur[1] = t + 1 / 12; }
+      else cur = null;
+    }
+    return spans;
+  }
+
+  // ---------- KPIs ----------
+  function drawKpis() {
+    const e = era();
+    document.querySelectorAll('.bf-era-name').forEach((n) => { n.textContent = ERA_NAME[e]; });
+    const d = dash.data('era_summary');
+    const row = d.status === 'ok' ? d.data.find((r) => r.era === e) : null;
+    document.querySelectorAll('[data-kpi]').forEach((el) => {
+      el.setAttribute('data-where', 'era=' + e);
+      const k = el.dataset.kpi, v = row ? row[k] : null;
+      el.classList.toggle('dash-skeleton', d.status === 'loading');
+      if (v == null) { el.textContent = '—'; return; }
+      el.textContent = k === 'peak_year' ? String(v) : (k === 'failures' || k === 'peak_failures') ? fc(v) : f1(v);
+    });
+  }
+
+  // ---------- Header lede ----------
+  function drawLede() {
+    document.querySelectorAll('.bf-lede [data-source], #inv-insight [data-source]').forEach((el) => {
+      const d = dash.data(el.dataset.source);
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      let row;
+      if (el.dataset.row != null) row = d.data[Number(el.dataset.row)];
+      else { const [k, v] = el.dataset.where.split('='); row = d.data.find((r) => String(r[k]) === v); }
+      const v = row ? row[el.dataset.field] : null;
+      if (v == null) { el.textContent = '—'; return; }
+      const f = el.dataset.field;
+      el.textContent = (f === 'peak_year' || f === 'latest_year' || typeof v === 'string') ? String(v)
+        : (f === 'largest_assets_b' || f === 'share_of_all_pct') ? f1(v) : fc(v);
+    });
+    const s = dash.data('inversion_stats');
+    const w = document.getElementById('inv-latest-word');
+    if (s.status === 'ok' && s.data[0]) w.textContent = s.data[0].latest_followed ? 'was followed by a recession' : 'has not been followed by a recession as of the latest data';
+    else w.textContent = '—';
+  }
+
+  // ---------- Waves chart ----------
+  function drawWaves() {
+    const box = document.getElementById('ch-waves');
+    document.getElementById('sw-bars').style.background = C(0);
+    document.getElementById('sw-ff').style.background = C(1);
+    document.getElementById('lg-bars-label').textContent = mode === 'count' ? 'Bank failures per year' : 'Assets of failed banks per year ($B)';
+    if (!prep(box, ['by_year', 'rates'])) return;
+    const rows = dash.data('by_year').data, rates = dash.data('rates').data;
+    const [from, to] = ERA_YEARS[era()];
+    const W = Math.max(280, box.clientWidth), H = 340, top = 44, bottom = H - 26;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const val = (d) => (mode === 'count' ? d.failures : d.assets_b);
+    const y = d3.scaleLinear([0, d3.max(rows, val) || 1], [bottom, top]).nice();
+    const yR = d3.scaleLinear([0, 20], [bottom, top]);
+    const yFmt = mode === 'count' ? fc : (v) => '$' + fc(v) + 'B';
+    const nT = W < 480 ? 4 : 5;
+    const ml = textW(svg, y.ticks(nT).map(yFmt)) + 10;
+    const mr = textW(svg, ['20%']) + 10;
+    const x = d3.scaleLinear([1934, 2027], [ml, W - mr]);
+    const bw = x(1935) - x(1934);
+
+    svg.append('g').attr('class', 'bf-gridl').attr('transform', `translate(${ml},0)`)
+      .call(d3.axisLeft(y).ticks(nT).tickSize(-(W - ml - mr)).tickFormat(''));
+    for (const [a, b] of recessionSpans(rates, 1934, 2026)) {
+      svg.append('rect').attr('x', x(a)).attr('width', Math.max(1, x(b) - x(a))).attr('y', top).attr('height', bottom - top).attr('fill', 'var(--cds-chart-grid)').attr('opacity', 0.9);
+    }
+    if (era() !== 'all') {
+      svg.append('rect').attr('x', x(from)).attr('width', x(to + 1) - x(from)).attr('y', top - 6).attr('height', bottom - top + 6)
+        .attr('fill', 'none').attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    }
+    const inEra = (d) => d.year >= from && d.year <= to;
+    const bars = svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.year) + bw * 0.12).attr('width', Math.max(1, bw * 0.76))
+      .attr('y', (d) => y(val(d))).attr('height', (d) => Math.max(0, bottom - y(val(d))))
+      .attr('rx', bw > 6 ? 3 : bw > 3 ? 1 : 0)
+      .attr('fill', (d) => (era() === 'all' || inEra(d) ? C(0) : 'var(--cds-chart-muted)'));
+
+    const ff = rows.filter((d) => d.fed_funds != null);
+    svg.append('path').datum(ff).attr('fill', 'none').attr('stroke', C(1)).attr('stroke-width', 2)
+      .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+      .attr('d', d3.line().x((d) => x(d.year + 0.5)).y((d) => yR(d.fed_funds)));
+
+    svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(nT).tickFormat(yFmt).tickSize(0).tickPadding(6)).call(cleanAxis).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(${W - mr},0)`).call(d3.axisRight(yR).ticks(nT).tickFormat((v) => v + '%').tickSize(0).tickPadding(6)).call(cleanAxis).call((g) => g.select('.domain').remove());
+    const step = W < 520 ? 20 : 10;
+    svg.append('g').attr('transform', `translate(0,${bottom})`).call(d3.axisBottom(x).tickValues(d3.range(1940, 2027, step)).tickFormat(d3.format('d')).tickSizeOuter(0)).call(cleanAxis);
+
+    // event annotations (fixed historical labels)
+    const ann = [
+      { year: 1989, label: 'S&L crisis', row: 0, anchor: 'middle' },
+      { year: 2008, label: '2008 crisis', row: 1, anchor: 'middle' },
+      { year: 2023, label: '2023 bank runs', row: 0, anchor: 'end' },
+    ];
+    for (const a of ann) {
+      const ax = x(a.year + 0.5), ty = 12 + a.row * 14;
+      const d = rows.find((r) => r.year === a.year);
+      const barTop = d ? y(val(d)) : bottom;
+      svg.append('line').attr('x1', ax).attr('x2', ax).attr('y1', ty + 3).attr('y2', Math.max(ty + 3, barTop - 3)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2 3');
+      svg.append('text').attr('class', 'bf-ann').attr('x', a.anchor === 'end' ? Math.min(W - 2, ax + 4) : ax).attr('y', ty).attr('text-anchor', a.anchor).text(a.label);
+    }
+
+    const tip = makeTip(box);
+    svg.append('rect').attr('x', ml).attr('y', top).attr('width', W - ml - mr).attr('height', bottom - top).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const yr = Math.floor(x.invert(mx));
+        const d = rows.find((r) => r.year === yr);
+        if (!d) return tip.hide();
+        bars.attr('opacity', (b) => (b.year === yr ? 1 : 0.55));
+        tip.show(mx, my, String(yr), [
+          [C(0), 'Failures', fc(d.failures)],
+          [null, 'Failed assets', fmtMoneyB(d.assets_b)],
+          [C(1), 'Fed funds', d.fed_funds != null ? f2(d.fed_funds) + '%' : 'n/a'],
+        ]);
+      })
+      .on('mouseleave', () => { tip.hide(); bars.attr('opacity', 1); });
+  }
+
+  // ---------- Yield curve ----------
+  function drawCurve() {
+    const box = document.getElementById('ch-curve');
+    if (!prep(box, ['rates'])) return;
+    const rates = dash.data('rates').data;
+    const pts = rates.filter((r) => r.spread_10y_2y !== '' && r.spread_10y_2y != null)
+      .map((r) => ({ t: new Date(String(r.month).slice(0, 10) + 'T00:00:00Z'), s: Number(r.spread_10y_2y), ff: r.fed_funds === '' ? null : Number(r.fed_funds) }));
+    if (!pts.length) return;
+    const W = Math.max(260, box.clientWidth), H = 260, top = 10, bottom = H - 26;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const y = d3.scaleLinear(d3.extent(pts, (d) => d.s), [bottom, top]).nice();
+    const yF = (v) => (v > 0 ? '+' : '') + v;
+    const ml = textW(svg, y.ticks(5).map(yF)) + 10, mr = 8;
+    const x = d3.scaleUtc(d3.extent(pts, (d) => d.t), [ml, W - mr]);
+    svg.append('g').attr('class', 'bf-gridl').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - ml - mr)).tickFormat(''));
+    const t0 = pts[0].t.getUTCFullYear() + pts[0].t.getUTCMonth() / 12;
+    const yr2t = (v) => new Date(Date.UTC(Math.floor(v), Math.round((v - Math.floor(v)) * 12), 1));
+    for (const [a, b] of recessionSpans(rates, Math.floor(t0), 2026)) {
+      if (b < t0) continue;
+      const xa = x(yr2t(Math.max(a, t0))), xb = x(yr2t(b));
+      svg.append('rect').attr('x', xa).attr('width', Math.max(1, xb - xa)).attr('y', top).attr('height', bottom - top).attr('fill', 'var(--cds-chart-grid)').attr('opacity', 0.9);
+    }
+    svg.append('path').datum(pts).attr('fill', 'var(--cds-chart-status-critical)').attr('opacity', 0.45)
+      .attr('d', d3.area().x((d) => x(d.t)).y0(y(0)).y1((d) => y(Math.min(0, d.s))));
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-reference)');
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', C(0)).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+      .attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d.s)));
+    svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(yF).tickSize(0).tickPadding(6)).call(cleanAxis).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${bottom})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat(d3.utcFormat('%Y')).tickSizeOuter(0)).call(cleanAxis);
+    const tip = makeTip(box);
+    const dot = svg.append('circle').attr('r', 4).attr('fill', C(0)).attr('display', 'none');
+    const bis = d3.bisector((d) => d.t).center;
+    svg.append('rect').attr('x', ml).attr('y', top).attr('width', W - ml - mr).attr('height', bottom - top).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const d = pts[bis(pts, x.invert(mx))];
+        dot.attr('display', null).attr('cx', x(d.t)).attr('cy', y(d.s)).attr('fill', d.s < 0 ? 'var(--cds-chart-status-critical)' : C(0));
+        tip.show(mx, my, d3.utcFormat('%b %Y')(d.t), [[null, '10y–2y spread', yF(f2(d.s)) + ' pts'], [null, 'Fed funds', d.ff != null ? f2(d.ff) + '%' : 'n/a']]);
+      })
+      .on('mouseleave', () => { tip.hide(); dot.attr('display', 'none'); });
+  }
+
+  // ---------- Inversion table ----------
+  function drawInvTable() {
+    const tb = document.querySelector('#tb-inv tbody');
+    tb.replaceChildren();
+    const d = dash.data('inversions');
+    if (d.status !== 'ok') return;
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.start;
+      const cells = [[r.start], [r.end], [r.deepest_pts, 'num'], [r.recession_start], [r.lead_months, 'num'], [r.failures_next_3y, 'num']];
+      for (const [v, cls] of cells) {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        td.textContent = v == null ? '' : String(v);
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  }
+
+  // ---------- Map ----------
+  function drawMap() {
+    const box = document.getElementById('ch-map');
+    if (!prep(box, ['by_state'])) return;
+    const e = era(), sel = dash.params().state || null;
+    const rows = dash.data('by_state').data.filter((r) => r.era === e);
+    const byS = new Map(rows.map((r) => [r.state, r]));
+    const max = d3.max(rows, (r) => r.failures) || 1;
+    const W = Math.max(240, box.clientWidth);
+    const s = Math.min(54, Math.floor(W / 11)), gap = Math.max(2, Math.round(s * 0.08));
+    const H = s * 8;
+    box.style.minHeight = H + 'px';
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const ox = (W - s * 11) / 2;
+    const tip = makeTip(box);
+    for (const [st, [cx, cy]] of Object.entries(TILES)) {
+      const r = byS.get(st), n = r ? r.failures : 0;
+      const op = n ? 0.15 + 0.85 * Math.sqrt(n / max) : 0;
+      const g = svg.append('g').attr('class', 'bf-tile-box').attr('transform', `translate(${ox + cx * s},${cy * s})`);
+      g.append('rect').attr('width', s - gap).attr('height', s - gap).attr('rx', Math.max(4, s * 0.18))
+        .attr('fill', n ? C(0) : 'var(--color-bg)').attr('fill-opacity', n ? op : 1)
+        .attr('stroke', st === sel ? 'var(--color-fg)' : 'var(--color-border-line)').attr('stroke-width', st === sel ? 2 : 1);
+      const dark = op > 0.6;
+      g.append('text').attr('x', (s - gap) / 2).attr('y', s >= 34 ? (s - gap) / 2 - 2 : (s - gap) / 2 + 4).attr('text-anchor', 'middle')
+        .attr('font-size', s >= 34 ? 11 : 9).attr('fill', dark ? 'var(--color-bg)' : 'var(--color-fg)').text(st);
+      if (s >= 34) {
+        g.append('text').attr('x', (s - gap) / 2).attr('y', (s - gap) / 2 + 12).attr('text-anchor', 'middle').attr('font-size', 10)
+          .attr('fill', dark ? 'var(--color-bg)' : 'var(--color-fg-muted)').text(fc(n));
+      }
+      g.on('mousemove', (ev) => {
+        const [mx, my] = d3.pointer(ev, box);
+        tip.show(mx, my, st, [[null, 'Failures', fc(n)], [null, 'Failed assets', fmtMoneyB(r ? r.assets_b : 0)]]);
+      }).on('mouseleave', () => tip.hide())
+        .on('click', () => dash.setParams({ state: st === sel ? null : st }));
+    }
+  }
+
+  // ---------- Resolution mix ----------
+  function drawRes() {
+    const box = document.getElementById('ch-res');
+    const lg = document.getElementById('lg-res');
+    lg.replaceChildren();
+    if (!prep(box, ['resolution_mix'])) return;
+    const rows = dash.data('resolution_mix').data;
+    const decades = [...new Set(rows.map((r) => r.decade))].sort();
+    const groups = RES_ORDER.filter((g) => rows.some((r) => r.resolution === g))
+      .concat([...new Set(rows.map((r) => r.resolution))].filter((g) => !RES_ORDER.includes(g)));
+    groups.forEach((g, i) => {
+      const sp = document.createElement('span'); const sw = document.createElement('i');
+      sw.className = 'bf-sw'; sw.style.background = C(i); sp.append(sw, document.createTextNode(g)); lg.appendChild(sp);
+    });
+    const W = Math.max(260, box.clientWidth), rowH = 22, gapH = 10;
+    const H = decades.length * (rowH + gapH) + 4;
+    box.style.minHeight = H + 'px';
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const ml = textW(svg, decades) + 10;
+    const x = d3.scaleLinear([0, 100], [ml, W - 4]);
+    const tip = makeTip(box);
+    decades.forEach((dec, i) => {
+      const yy = i * (rowH + gapH);
+      svg.append('text').attr('class', 'bf-tick').attr('x', ml - 8).attr('y', yy + rowH / 2 + 4).attr('text-anchor', 'end').attr('fill', 'var(--color-fg-muted)').text(dec);
+      let acc = 0;
+      groups.forEach((g, gi) => {
+        const r = rows.find((q) => q.decade === dec && q.resolution === g);
+        if (!r) return;
+        const x0 = x(acc), x1 = x(Math.min(100, acc + r.share_pct));
+        acc += r.share_pct;
+        svg.append('rect').attr('x', x0).attr('y', yy).attr('width', Math.max(0, x1 - x0 - 1)).attr('height', rowH).attr('fill', C(gi)).attr('rx', 5)
+          .on('mousemove', (ev) => { const [mx, my] = d3.pointer(ev, box); tip.show(mx, my, dec, [[C(gi), g, f1(r.share_pct) + '% (' + fc(r.failures) + ')']]); })
+          .on('mouseleave', () => tip.hide());
+        if (x1 - x0 > 38) svg.append('text').attr('x', x0 + 5).attr('y', yy + rowH / 2 + 4).attr('font-size', 10).attr('fill', 'var(--color-bg)').attr('pointer-events', 'none').text(Math.round(r.share_pct) + '%');
+      });
+    });
+  }
+
+  // ---------- Industry small multiples ----------
+  function drawMini(id, key, fmt, color, zero) {
+    const box = document.getElementById(id);
+    if (!prep(box, ['industry_ratios'])) return;
+    const rows = dash.data('industry_ratios').data.filter((r) => r[key] != null);
+    if (!rows.length) return;
+    const [from, to] = ERA_YEARS[era()];
+    const W = Math.max(220, box.clientWidth), H = 170, top = 8, bottom = H - 22;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const ext = d3.extent(rows, (r) => r[key]);
+    const y = d3.scaleLinear([Math.min(0, ext[0]), ext[1]], [bottom, top]).nice(4);
+    const last = rows[rows.length - 1];
+    const endLabel = fmt(last[key]);
+    const ml = textW(svg, y.ticks(4).map(fmt)) + 8, mr = textW(svg, [endLabel]) + 10;
+    const x = d3.scaleLinear([d3.min(rows, (r) => r.year), d3.max(rows, (r) => r.year)], [ml, W - mr]);
+    svg.append('g').attr('class', 'bf-gridl').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - ml - mr)).tickFormat(''));
+    if (era() !== 'all') {
+      const a = Math.max(from, x.domain()[0]), b = Math.min(to, x.domain()[1]);
+      if (b >= a) svg.append('rect').attr('x', x(a)).attr('width', Math.max(2, x(b) - x(a))).attr('y', top).attr('height', bottom - top).attr('fill', 'var(--cds-chart-grid)');
+    }
+    if (zero && y.domain()[0] < 0) svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-reference)');
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+      .attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r[key])));
+    svg.append('circle').attr('cx', x(last.year)).attr('cy', y(last[key])).attr('r', 3).attr('fill', color);
+    svg.append('text').attr('class', 'bf-endlabel').attr('x', x(last.year) + 6).attr('y', y(last[key]) + 4).text(endLabel);
+    svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(fmt).tickSize(0).tickPadding(5)).call(cleanAxis).call((g) => g.select('.domain').remove());
+    const span = x.domain()[1] - x.domain()[0];
+    const stp = W < 300 ? Math.ceil(span / 3 / 10) * 10 : Math.ceil(span / 5 / 10) * 10;
+    svg.append('g').attr('transform', `translate(0,${bottom})`).call(d3.axisBottom(x).tickValues(d3.range(Math.ceil(x.domain()[0] / 10) * 10, x.domain()[1] - 4, stp)).tickFormat(d3.format('d')).tickSizeOuter(0)).call(cleanAxis);
+    const tip = makeTip(box);
+    const dot = svg.append('circle').attr('r', 4).attr('fill', color).attr('display', 'none');
+    svg.append('rect').attr('x', ml).attr('y', top).attr('width', W - ml - mr).attr('height', bottom - top).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx, my] = d3.pointer(ev);
+        const yr = Math.round(x.invert(mx));
+        const r = rows.find((q) => q.year === yr);
+        if (!r) return;
+        dot.attr('display', null).attr('cx', x(r.year)).attr('cy', y(r[key]));
+        tip.show(mx, my, String(r.year), [[null, null, fmt(r[key])]].map(([c, , v]) => [c, v, null]));
+      })
+      .on('mouseleave', () => { tip.hide(); dot.attr('display', 'none'); });
+  }
+
+  // ---------- Failure explorer ----------
+  const search = document.getElementById('search');
+  search.addEventListener('input', () => drawTable());
+  document.querySelectorAll('#tb-fail th').forEach((th) => {
+    th.querySelector('button').addEventListener('click', () => {
+      const k = th.dataset.k;
+      if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'assets_musd' || k === 'cost_musd' || k === 'fail_date') ? -1 : 1; }
+      drawTable();
+    });
+  });
+  function drawTable() {
+    const tb = document.querySelector('#tb-fail tbody');
+    tb.replaceChildren();
+    document.querySelectorAll('#tb-fail th').forEach((th) => {
+      if (th.dataset.k === sortKey) th.setAttribute('aria-sort', sortDir < 0 ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort');
+    });
+    const d = dash.data('failures');
+    if (d.status !== 'ok') return;
+    const [from, to] = ERA_YEARS[era()];
+    const st = dash.params().state || null;
+    const q = search.value.trim().toLowerCase();
+    const numeric = sortKey === 'assets_musd' || sortKey === 'cost_musd';
+    const val = (r) => { const v = r[sortKey]; if (numeric) return v === '' || v == null ? -Infinity : Number(v); return String(v || ''); };
+    const rows = d.data.filter((r) => r.type === 'Failure' && Number(r.year) >= from && Number(r.year) <= to && (!st || r.state === st)
+      && (!q || String(r.bank).toLowerCase().includes(q) || String(r.city_state).toLowerCase().includes(q)))
+      .sort((a, b) => { const va = val(a), vb = val(b); return (va < vb ? -1 : va > vb ? 1 : 0) * sortDir; })
+      .slice(0, 200);
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      const cells = [['bank'], ['city_state', 'bf-opt'], ['fail_date'], ['assets_musd', 'num'], ['cost_musd', 'num'], ['resolution', 'bf-opt'], ['charter', 'bf-opt']];
+      for (const [k, cls] of cells) {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        const v = r[k];
+        td.textContent = v === '' || v == null ? '' : (k === 'assets_musd' || k === 'cost_musd') ? f1(Number(v)) : String(v);
+        tr.appendChild(td);
+      }
+      frag.appendChild(tr);
+    }
+    tb.appendChild(frag);
+  }
+
+  // ---------- Controls ----------
+  document.querySelectorAll('#eras button').forEach((b) => b.addEventListener('click', () => dash.setParams({ era: b.dataset.era })));
+  document.querySelectorAll('.bf-toggle button').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('.bf-toggle button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    drawWaves();
+  }));
+  ['state-chip', 'state-chip2'].forEach((id) => document.getElementById(id).addEventListener('click', () => dash.setParams({ state: null })));
+
+  function drawControls() {
+    const e = era();
+    document.querySelectorAll('#eras button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.era === e)));
+    document.querySelectorAll('.bf-eyebrow').forEach((n) => { n.style.color = C(0); });
+    const st = dash.params().state || null;
+    ['state-chip', 'state-chip2'].forEach((id) => {
+      const c = document.getElementById(id);
+      c.hidden = !st;
+      c.textContent = st ? 'State: ' + st + ' ×' : '';
+    });
+  }
+
+  dash.onData(() => {
+    drawControls();
+    drawLede();
+    drawKpis();
+    drawWaves();
+    drawCurve();
+    drawInvTable();
+    drawMap();
+    drawRes();
+    drawMini('ch-inst', 'institutions', fc, C(0), false);
+    drawMini('ch-roa', 'roa_pct', (v) => f2(v) + '%', C(2), true);
+    drawMini('ch-eq', 'equity_pct', (v) => f1(v) + '%', C(3), false);
+    drawTable();
+  });
+
+  const named = document.getElementById(location.hash.slice(1));
+  if (named) named.scrollIntoView();
+})();
+</script>
+<script>
+(function () {
+  var tabs = { dashboard: document.getElementById('tab-dashboard'), how: document.getElementById('tab-how') };
+  function show(name, push) {
+    Object.keys(tabs).forEach(function (k) {
+      tabs[k].setAttribute('aria-selected', String(k === name));
+      document.getElementById('view-' + k).hidden = k !== name;
+    });
+    if (push) history.replaceState(null, '', name === 'how' ? '#how-it-works' : location.pathname);
+    if (name === 'dashboard') window.__bfRun();
+    window.scrollTo(0, 0);
+  }
+  tabs.dashboard.addEventListener('click', function () { show('dashboard', true); });
+  tabs.how.addEventListener('click', function () { show('how', true); });
+  if (location.hash === '#how-it-works') show('how', false);
+  document.querySelectorAll('#view-how .bf-eyebrow').forEach(function (n) { n.style.color = '#0071e3'; });
+})();
+</script>
+</body>
+</html>

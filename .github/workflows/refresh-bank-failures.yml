@@ -1,0 +1,40 @@
+name: Refresh bank-failures dashboard data
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # every day at 11:17 UTC (about 6–7am Eastern)
+  workflow_dispatch: {}      # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-bank-failures
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch FDIC and FRED data
+        run: python scripts/bank_failures/fetch_data.py projects/bank-failures/data
+
+      - name: Commit if the data changed
+        run: |
+          # meta.json always gets a new timestamp, so only commit when a CSV changed
+          if git diff --quiet -- projects/bank-failures/data/*.csv; then
+            echo "No data changes."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add projects/bank-failures/data
+          git commit -m "Refresh bank-failures data ($(date -u +%Y-%m-%d))"
+          git push

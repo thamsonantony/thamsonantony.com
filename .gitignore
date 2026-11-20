@@ -2,3 +2,5 @@
 .wrangler/
 assets/images/image
 dev/
+CLAUDE.md
+.claude/
