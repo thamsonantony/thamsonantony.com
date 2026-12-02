@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-11-12T20:01:54Z",
+  "updated_at": "2026-12-02T08:58:32Z",
   "latest_failure": "2026-07-17",
-  "latest_rates_month": "2026-10-01",
+  "latest_rates_month": "2026-11-01",
   "latest_industry_year": 2025,
   "rows": {
     "failures": 4117,
-    "rates": 868,
+    "rates": 869,
     "industry": 92
   }
 }
