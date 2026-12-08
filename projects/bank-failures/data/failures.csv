@@ -3558,8 +3558,8 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3557,HUME BANK,"HUME, MO",MO,2008-03-07,2008,18.7,13.6,3.8,Failure,Acquired (purchase & assumption),PI,State non-member bank,DIF
 3558,ANB FINANCIAL NATIONAL ASSOCIATION,"BENTONVILLE, AR",AR,2008-05-09,2008,1895.5,1815.7,1025.2,Failure,Acquired (purchase & assumption),PI,National bank,DIF
 3559,"FIRST INTEGRITY BANK, N.A.","STAPLES, MN",MN,2008-05-30,2008,52.9,50.2,10.3,Failure,Acquired (purchase & assumption),PA,National bank,DIF
-3560,INDYMAC BANK F.S.B,"PASADENA, CA",CA,2008-07-11,2008,30698.5,18941.7,11979.1,Failure,Acquired (purchase & assumption),PI,Savings & loan,DIF
-3561,FIRST NATIONAL BANK OF NEVADA,"RENO, NV",NV,2008-07-25,2008,3411.1,3038.1,709.6,Failure,Acquired (purchase & assumption),PA,National bank,DIF
+3560,INDYMAC BANK F.S.B,"PASADENA, CA",CA,2008-07-11,2008,30698.5,18941.7,11977.0,Failure,Acquired (purchase & assumption),PI,Savings & loan,DIF
+3561,FIRST NATIONAL BANK OF NEVADA,"RENO, NV",NV,2008-07-25,2008,3411.1,3038.1,709.4,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3562,FIRST HERITAGE BANK N.A.,"NEWPORT BEACH, CA",CA,2008-07-25,2008,255.4,234.8,92.1,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3563,FIRST PRIORITY BANK,"BRADENTON, FL",FL,2008-08-01,2008,258.6,226.7,95.6,Failure,Acquired (purchase & assumption),PI,State non-member bank,DIF
 3564,THE COLUMBIAN BANK AND TRUST COMPANY,"TOPEKA, KS",KS,2008-08-22,2008,735.1,620.4,334.3,Failure,Acquired (purchase & assumption),PI,State non-member bank,DIF
@@ -3621,12 +3621,12 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3620,MICHIGAN HERITAGE BANK,"FARMINGTON HILLS, MI",MI,2009-04-24,2009,167.7,149.1,48.6,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 3621,"FIRST BANK OF IDAHO, FSB","KETCHUM, ID",ID,2009-04-24,2009,490.7,370.6,109.2,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 3622,AMERICAN SOUTHERN BANK,"KENNESAW, GA",GA,2009-04-24,2009,106.0,105.9,32.8,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3623,"SILVERTON BANK, NATIONAL ASSOCIATION","ATLANTA, GA",GA,2009-05-01,2009,4157.2,3314.9,638.9,Failure,Depositors paid out,PO,National bank,DIF
-3624,AMERICA WEST BANK,"LAYTON, UT",UT,2009-05-01,2009,281.6,286.0,114.4,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3623,"SILVERTON BANK, NATIONAL ASSOCIATION","ATLANTA, GA",GA,2009-05-01,2009,4157.2,3314.9,638.8,Failure,Depositors paid out,PO,National bank,DIF
+3624,AMERICA WEST BANK,"LAYTON, UT",UT,2009-05-01,2009,281.6,286.0,114.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3625,CITIZENS COMMUNITY BANK,"RIDGEWOOD, NJ",NJ,2009-05-01,2009,40.7,40.7,18.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3626,WESTSOUND BANK,"BREMERTON, WA",WA,2009-05-08,2009,334.6,304.5,81.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3627,"BANKUNITED, FSB","CORAL GABLES, FL",FL,2009-05-21,2009,13111.5,8776.0,5228.7,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
-3628,CITIZENS NATIONAL BANK,"MACOMB, IL",IL,2009-05-22,2009,438.6,393.6,30.3,Failure,Acquired (purchase & assumption),PA,National bank,DIF
+3628,CITIZENS NATIONAL BANK,"MACOMB, IL",IL,2009-05-22,2009,438.6,393.6,30.2,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3629,STRATEGIC CAPITAL BANK,"CHAMPAIGN, IL",IL,2009-05-22,2009,546.6,479.4,92.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3630,BANK OF LINCOLNWOOD,"LINCOLNWOOD, IL",IL,2009-06-05,2009,212.7,209.3,70.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3631,FIRST NATIONAL BANK OF ANTHONY,"ANTHONY, KS",KS,2009-06-19,2009,157.0,142.6,33.2,Failure,Acquired (purchase & assumption),PA,National bank,DIF
@@ -3664,7 +3664,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3663,COMMUNITY FIRST BANK,"PRINEVILLE, OR",OR,2009-08-07,2009,199.5,180.7,73.6,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 3664,COMMUNITY NATIONAL BANK OF SARASOTA COUNTY,"VENICE, FL",FL,2009-08-07,2009,92.5,92.4,25.4,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3665,FIRST STATE BANK,"SARASOTA, FL",FL,2009-08-07,2009,447.7,394.7,119.5,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3666,COLONIAL BANK,"MONTGOMERY, AL",AL,2009-08-14,2009,25455.1,20072.1,2366.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3666,COLONIAL BANK,"MONTGOMERY, AL",AL,2009-08-14,2009,25455.1,20072.1,2365.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3667,DWELLING HOUSE SAVINGS AND LOAN,"PITTSBURGH, PA",PA,2009-08-14,2009,12.9,13.0,8.4,Failure,Acquired (purchase & assumption),PA,Savings & loan,DIF
 3668,COMMUNITY BANK OF NEVADA,"LAS VEGAS, NV",NV,2009-08-14,2009,1397.8,1372.7,558.0,Failure,Insured deposits transferred,DINB,State member bank,DIF
 3669,"UNION BANK, NATIONAL ASSOCIATION","GILBERT, AZ",AZ,2009-08-14,2009,119.5,110.4,52.0,Failure,Acquired (purchase & assumption),PA,National bank,DIF
@@ -3698,7 +3698,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3697,AMERICAN UNITED BANK,"LAWRENCEVILLE, GA",GA,2009-10-23,2009,110.1,102.4,44.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3698,PARTNERS BANK,"NAPLES, FL",FL,2009-10-23,2009,65.5,64.8,31.8,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 3699,HILLCREST BANK FLORIDA,"NAPLES, FL",FL,2009-10-23,2009,82.8,83.3,43.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3700,PARK NATIONAL BANK,"CHICAGO, IL",IL,2009-10-30,2009,4680.9,3716.6,2.8,Failure,Acquired (purchase & assumption),PA,National bank,DIF
+3700,PARK NATIONAL BANK,"CHICAGO, IL",IL,2009-10-30,2009,4680.9,3716.6,2.7,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3701,NORTH HOUSTON BANK,"HOUSTON, TX",TX,2009-10-30,2009,325.5,307.2,12.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3702,SAN DIEGO NATIONAL BANK,"SAN DIEGO, CA",CA,2009-10-30,2009,3594.5,2891.6,36.4,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3703,CITIZENS NATIONAL BANK,"TEAGUE, TX",TX,2009-10-30,2009,118.2,97.6,5.8,Failure,Acquired (purchase & assumption),PA,National bank,DIF
@@ -3710,7 +3710,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3709,GATEWAY BANK OF ST LOUIS,"ST LOUIS, MO",MO,2009-11-06,2009,26.9,27.5,11.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3710,UNITED SECURITY BANK,"SPARTA, GA",GA,2009-11-06,2009,153.6,149.6,60.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3711,HOME FEDERAL SAVINGS BANK,"DETROIT, MI",MI,2009-11-06,2009,13.0,12.7,8.6,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
-3712,UNITED COMMERCIAL BANK,"SAN FRANCISCO, CA",CA,2009-11-06,2009,10895.3,7653.7,572.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3712,UNITED COMMERCIAL BANK,"SAN FRANCISCO, CA",CA,2009-11-06,2009,10895.3,7653.7,572.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3713,PROSPERAN BANK,"OAKDALE, MN",MN,2009-11-06,2009,197.4,182.8,31.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3714,ORION BANK,"NAPLES, FL",FL,2009-11-13,2009,2612.5,2169.4,713.1,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 3715,"CENTURY BANK, A FEDERAL SAVINGS BANK","SARASOTA, FL",FL,2009-11-13,2009,755.9,659.7,306.9,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
@@ -3719,14 +3719,14 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3718,BENCHMARK BANK,"AURORA, IL",IL,2009-12-04,2009,173.1,182.8,79.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3719,THE TATNALL BANK,"REIDSVILLE, GA",GA,2009-12-04,2009,49.6,47.1,14.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3720,FIRST SECURITY NATIONAL BANK,"NORCROSS, GA",GA,2009-12-04,2009,127.5,121.6,34.3,Failure,Acquired (purchase & assumption),PA,National bank,DIF
-3721,AMTRUST BANK,"CLEVELAND, OH",OH,2009-12-04,2009,11439.0,8558.6,1687.5,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
+3721,AMTRUST BANK,"CLEVELAND, OH",OH,2009-12-04,2009,11439.0,8558.6,1687.3,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 3722,GREATER ATLANTIC BANK,"RESTON, VA",VA,2009-12-04,2009,203.3,179.2,26.6,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 3723,THE BUCKHEAD COMMUNITY BANK,"ATLANTA, GA",GA,2009-12-04,2009,856.2,813.7,310.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3724,SOLUTIONSBANK,"OVERLAND PARK, KS",KS,2009-12-11,2009,511.1,421.3,93.4,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 3725,"REPUBLIC FEDERAL BANK, N.A.","MIAMI, FL",FL,2009-12-11,2009,433.0,352.7,78.0,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3726,"VALLEY CAPITAL BANK, N.A.","MESA, AZ",AZ,2009-12-11,2009,40.3,41.3,15.0,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3727,CITIZENS STATE BANK,"NEW BALTIMORE, MI",MI,2009-12-18,2009,168.6,157.1,68.2,Failure,Insured deposits transferred,DINB,State non-member bank,DIF
-3728,IMPERIAL CAPITAL BANK,"LA JOLLA, CA",CA,2009-12-18,2009,4046.9,2822.3,266.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3728,IMPERIAL CAPITAL BANK,"LA JOLLA, CA",CA,2009-12-18,2009,4046.9,2822.3,266.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3729,INDEPENDENT BANKERS' BANK,"SPRINGFIELD, IL",IL,2009-12-18,2009,585.5,511.5,0.0,Failure,Acquired (purchase & assumption),PI,State member bank,DIF
 3730,"FIRST FEDERAL BANK OF CALIFORNIA,  A FEDERAL SAVINGS BANK","SANTA MONICA, CA",CA,2009-12-18,2009,6143.9,4538.6,0.0,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 3731,PEOPLES FIRST COMMUNITY BANK,"PANAMA CITY, FL",FL,2009-12-18,2009,1795.4,1684.4,597.1,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
@@ -3782,7 +3782,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3781,TAMALPAIS BANK,"SAN RAFAEL, CA",CA,2010-04-16,2010,611.5,457.2,0.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3782,LAKESIDE COMMUNITY BANK,"STERLING HEIGHTS, MI",MI,2010-04-16,2010,49.2,48.6,21.0,Failure,Depositors paid out,PO,State non-member bank,DIF
 3783,AMERICANFIRST BANK,"CLERMONT, FL",FL,2010-04-16,2010,104.0,100.1,16.4,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3784,"AMCORE BANK, NATIONAL ASSOCIATION","ROCKFORD, IL",IL,2010-04-23,2010,3066.2,2743.5,10.8,Failure,Acquired (purchase & assumption),PA,National bank,DIF
+3784,"AMCORE BANK, NATIONAL ASSOCIATION","ROCKFORD, IL",IL,2010-04-23,2010,3066.2,2743.5,10.7,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3785,PEOTONE BANK AND TRUST COMPANY,"PEOTONE, IL",IL,2010-04-23,2010,130.2,124.7,45.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3786,BROADWAY BANK,"CHICAGO, IL",IL,2010-04-23,2010,1059.2,1023.4,377.4,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3787,LINCOLN PARK SAVINGS BANK,"CHICAGO, IL",IL,2010-04-23,2010,194.6,162.6,37.9,Failure,Acquired (purchase & assumption),PA,Savings institution,DIF
@@ -3793,8 +3793,8 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3792,FRONTIER BANK,"EVERETT, WA",WA,2010-04-30,2010,3250.7,2846.9,453.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3793,EUROBANK,"SAN JUAN, PR",PR,2010-04-30,2010,2453.1,1861.3,539.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3794,CF BANCORP,"PORT HURON, MI",MI,2010-04-30,2010,1599.1,1418.4,340.6,Failure,Acquired (purchase & assumption),PA,Savings institution,DIF
-3795,WESTERNBANK PUERTO RICO,"MAYAGUEZ, PR",PR,2010-04-30,2010,10797.3,8420.4,2173.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3796,R-G PREMIER BANK OF PUERTO RICO,"HATO REY, PR",PR,2010-04-30,2010,5681.2,4220.1,978.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3795,WESTERNBANK PUERTO RICO,"MAYAGUEZ, PR",PR,2010-04-30,2010,10797.3,8420.4,2173.5,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3796,R-G PREMIER BANK OF PUERTO RICO,"HATO REY, PR",PR,2010-04-30,2010,5681.2,4220.1,977.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3797,CHAMPION BANK,"CREVE COEUR, MO",MO,2010-04-30,2010,195.5,162.8,57.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3798,THE BANK OF BONIFAY,"BONIFAY, FL",FL,2010-05-07,2010,242.9,230.2,65.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3799,ACCESS BANK,"CHAMPLIN, MN",MN,2010-05-07,2010,32.0,32.0,7.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
@@ -3836,7 +3836,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3835,COMMUNITY SECURITY BANK,"NEW PRAGUE, MN",MN,2010-07-23,2010,100.6,95.1,18.5,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3836,SOUTHWESTUSA BANK,"LAS VEGAS, NV",NV,2010-07-23,2010,203.7,184.0,86.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3837,COASTAL COMMUNITY BANK,"PANAMA CITY BEACH, FL",FL,2010-07-30,2010,377.5,370.0,116.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3838,THE COWLITZ BANK,"LONGVIEW, WA",WA,2010-07-30,2010,489.0,474.7,31.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+3838,THE COWLITZ BANK,"LONGVIEW, WA",WA,2010-07-30,2010,489.0,474.7,31.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3839,LIBERTYBANK,"EUGENE, OR",OR,2010-07-30,2010,714.6,692.7,51.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3840,NORTHWEST BANK & TRUST,"ACWORTH, GA",GA,2010-07-30,2010,160.8,155.5,33.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3841,BAYSIDE SAVINGS BANK,"PORT SAINT JOE, FL",FL,2010-07-30,2010,64.3,52.7,12.5,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
@@ -3918,7 +3918,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3917,WESTERN SPRINGS NATIONAL BANK AND TRUST,"WESTERN SPRINGS, IL",IL,2011-04-08,2011,186.7,182.4,38.0,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3918,NEVADA COMMERCE BANK,"LAS VEGAS, NV",NV,2011-04-08,2011,135.1,128.6,38.5,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3919,HERITAGE BANKING GROUP,"CARTHAGE, MS",MS,2011-04-15,2011,228.3,205.0,37.8,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3920,SUPERIOR BANK,"BIRMINGHAM, AL",AL,2011-04-15,2011,2977.3,2736.2,281.2,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
+3920,SUPERIOR BANK,"BIRMINGHAM, AL",AL,2011-04-15,2011,2977.3,2736.2,281.1,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 3921,NEXITY BANK,"BIRMINGHAM, AL",AL,2011-04-15,2011,757.6,611.7,182.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3922,BARTOW COUNTY BANK,"CARTERSVILLE, GA",GA,2011-04-15,2011,314.0,290.0,83.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3923,ROSEMOUNT NATIONAL BANK,"ROSEMOUNT, MN",MN,2011-04-15,2011,21.5,21.0,5.4,Failure,Acquired (purchase & assumption),PA,National bank,DIF
@@ -3947,7 +3947,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 3946,BANK OF CHOICE,"GREELEY, CO",CO,2011-07-22,2011,954.1,818.7,135.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 3947,LANDMARK BANK OF FLORIDA,"SARASOTA, FL",FL,2011-07-22,2011,266.5,244.4,37.4,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 3948,SOUTHSHORE COMMUNITY BANK,"APOLLO BEACH, FL",FL,2011-07-22,2011,41.3,41.4,11.4,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-3949,INTEGRA BANK NATIONAL ASSOCIATION,"EVANSVILLE, IN",IN,2011-07-29,2011,1994.4,1693.6,26.2,Failure,Acquired (purchase & assumption),PA,National bank,DIF
+3949,INTEGRA BANK NATIONAL ASSOCIATION,"EVANSVILLE, IN",IN,2011-07-29,2011,1994.4,1693.6,26.1,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3950,"BANKMERIDIAN, N.A.","COLUMBIA, SC",SC,2011-07-29,2011,232.6,209.7,49.2,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 3951,VIRGINIA BUSINESS BANK,"RICHMOND, VA",VA,2011-07-29,2011,83.5,73.0,19.9,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 3952,BANK OF WHITMAN,"COLFAX, WA",WA,2011-08-05,2011,548.6,515.7,100.9,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
@@ -4077,7 +4077,7 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 4076,FIRST NATIONAL BANK OF CRESTVIEW,"CRESTVIEW, FL",FL,2015-01-16,2015,73.8,73.2,6.3,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 4077,HIGHLAND COMMUNITY BANK,"CHICAGO, IL",IL,2015-01-23,2015,54.7,53.5,4.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4078,CAPITOL CITY BANK & TRUST COMPANY,"ATLANTA, GA",GA,2015-02-13,2015,272.3,262.7,95.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4079,DORAL BANK,"SAN JUAN, PR",PR,2015-02-27,2015,5898.5,4097.7,689.4,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4079,DORAL BANK,"SAN JUAN, PR",PR,2015-02-27,2015,5898.5,4097.7,688.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4080,EDGEBROOK BANK,"CHICAGO, IL",IL,2015-05-08,2015,90.0,90.0,20.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4081,PREMIER BANK,"DENVER, CO",CO,2015-07-10,2015,26.8,25.5,1.2,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 4082,HOMETOWN NATIONAL BANK,"LONGVIEW, WA",WA,2015-10-02,2015,3.8,3.7,1.0,Failure,Acquired (purchase & assumption),PA,National bank,DIF
@@ -4089,30 +4089,33 @@ id,bank,city_state,state,fail_date,year,assets_musd,deposits_musd,cost_musd,type
 4088,ALLIED BANK,"MULBERRY, AR",AR,2016-09-23,2016,66.3,64.7,6.2,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 4089,HARVEST COMMUNITY BANK,"PENNSVILLE, NJ",NJ,2017-01-13,2017,124.2,122.2,22.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4090,SEAWAY BANK AND TRUST COMPANY,"CHICAGO, IL",IL,2017-01-27,2017,297.8,256.5,43.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4091,PROFICIO BANK,"COTTONWOOD HEIGHTS, UT",UT,2017-03-03,2017,68.2,65.0,10.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4092,FIRST NBC BANK,"NEW ORLEANS, LA",LA,2017-04-28,2017,3325.9,3032.2,722.1,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4091,PROFICIO BANK,"COTTONWOOD HEIGHTS, UT",UT,2017-03-03,2017,68.2,65.0,9.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4092,FIRST NBC BANK,"NEW ORLEANS, LA",LA,2017-04-28,2017,3325.9,3032.2,722.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4093,GUARANTY BANK,"MILWAUKEE, WI",WI,2017-05-05,2017,1031.9,1002.0,132.0,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 4094,FAYETTE COUNTY BANK,"SAINT ELMO, IL",IL,2017-05-26,2017,34.4,34.0,8.1,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 4095,THE FARMERS AND MERCHANTS STATE BANK OF ARGONIA,"ARGONIA, KS",KS,2017-10-13,2017,33.0,27.5,0.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4096,WASHINGTON FEDERAL BANK FOR SAVINGS,"CHICAGO, IL",IL,2017-12-15,2017,166.3,144.0,75.0,Failure,Acquired (purchase & assumption),PI,Savings bank,DIF
+4096,WASHINGTON FEDERAL BANK FOR SAVINGS,"CHICAGO, IL",IL,2017-12-15,2017,166.3,144.0,75.1,Failure,Acquired (purchase & assumption),PI,Savings bank,DIF
 4097,ENLOE STATE BANK,"COOPER, TX",TX,2019-05-31,2019,36.7,31.3,18.3,Failure,Acquired (purchase & assumption),PI,State non-member bank,DIF
 4098,LOUISA COMMUNITY BANK,"LOUISA, KY",KY,2019-10-25,2019,28.2,25.2,4.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4099,RESOLUTE BANK,"MAUMEE, OH",OH,2019-10-25,2019,23.3,22.9,1.6,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
-4100,CITY NATIONAL BANK OF NEW JERSEY,"NEWARK, NJ",NJ,2019-11-01,2019,120.6,111.2,1.2,Failure,Acquired (purchase & assumption),PA,National bank,DIF
+4100,CITY NATIONAL BANK OF NEW JERSEY,"NEWARK, NJ",NJ,2019-11-01,2019,120.6,111.2,0.8,Failure,Acquired (purchase & assumption),PA,National bank,DIF
 4101,ERICSON STATE BANK,"ERICSON, NE",NE,2020-02-14,2020,100.9,95.2,23.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4102,THE FIRST STATE BANK,"BARBOURSVILLE, WV",WV,2020-04-03,2020,151.8,143.1,43.7,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4103,FIRST CITY BANK OF FLORIDA,"FORT WALTON BEACH, FL",FL,2020-10-16,2020,136.6,133.9,7.2,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4104,ALMENA STATE BANK,"ALMENA, KS",KS,2020-10-23,2020,65.7,64.9,15.9,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4105,SILICON VALLEY BANK,"SANTA CLARA, CA",CA,2023-03-10,2023,209026.0,175378.0,18744.3,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
+4105,SILICON VALLEY BANK,"SANTA CLARA, CA",CA,2023-03-10,2023,209026.0,175378.0,18609.4,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
 4106,SIGNATURE BANK,"NEW YORK, NY",NY,2023-03-12,2023,110363.6,88612.9,0.0,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4107,FIRST REPUBLIC BANK,"SAN FRANCISCO, CA",CA,2023-05-01,2023,212638.9,176436.7,15495.8,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4108,HEARTLAND TRI-STATE BANK,"ELKHART, KS",KS,2023-07-28,2023,139.4,130.1,42.7,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
-4109,CITIZENS BANK,"SAC CITY, IA",IA,2023-11-03,2023,60.4,52.3,12.5,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4110,REPUBLIC BANK,"PHILADELPHIA, PA",PA,2024-04-26,2024,5866.2,4373.9,709.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
-4111,FIRST NB OF LINDSAY,"LINDSAY, OK",OK,2024-10-18,2024,107.8,97.5,45.1,Failure,Acquired (purchase & assumption),PI,National bank,DIF
-4112,PULASKI SAVINGS BANK,"CHICAGO, IL",IL,2025-01-17,2025,49.5,42.7,31.9,Failure,Acquired (purchase & assumption),PA,Savings institution,DIF
-4113,SANTA ANNA NATIONAL BANK,"SANTA ANNA, TX",TX,2025-06-27,2025,76.9,71.4,9.8,Failure,Acquired (purchase & assumption),PI,National bank,DIF
-4114,METROPOLITAN CAPITAL B&T,"CHICAGO, IL",IL,2026-01-30,2026,261.2,212.2,19.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4107,FIRST REPUBLIC BANK,"SAN FRANCISCO, CA",CA,2023-05-01,2023,212638.9,176436.7,15174.4,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4108,HEARTLAND TRI-STATE BANK,"ELKHART, KS",KS,2023-07-28,2023,139.4,130.1,42.3,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
+4109,CITIZENS BANK,"SAC CITY, IA",IA,2023-11-03,2023,60.4,52.3,12.3,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4110,REPUBLIC BANK,"PHILADELPHIA, PA",PA,2024-04-26,2024,5866.2,4373.9,707.5,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
+4111,FIRST NB OF LINDSAY,"LINDSAY, OK",OK,2024-10-18,2024,107.8,97.5,43.6,Failure,Acquired (purchase & assumption),PI,National bank,DIF
+4112,PULASKI SAVINGS BANK,"CHICAGO, IL",IL,2025-01-17,2025,49.5,42.7,31.6,Failure,Acquired (purchase & assumption),PA,Savings institution,DIF
+4113,SANTA ANNA NATIONAL BANK,"SANTA ANNA, TX",TX,2025-06-27,2025,76.9,71.4,12.4,Failure,Acquired (purchase & assumption),PI,National bank,DIF
+4114,METROPOLITAN CAPITAL B&T,"CHICAGO, IL",IL,2026-01-30,2026,261.2,212.2,18.6,Failure,Acquired (purchase & assumption),PA,State non-member bank,DIF
 4115,COMMUNITY BANK AND TRUST - WEST GEORGIA,"LAGRANGE, GA",GA,2026-05-01,2026,305.7,296.4,97.3,Failure,Acquired (purchase & assumption),PI,State non-member bank,DIF
 4116,KENTLAND FS&LA,"KENTLAND, IN",IN,2026-07-10,2026,3.8,3.7,1.2,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
 4117,SMALL BUSINESS BANK,"LENEXA, KS",KS,2026-07-17,2026,72.9,68.8,5.7,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
+4118,TIOGA-FRANKLIN SAVINGS BANK,"PHILADELPHIA, PA",PA,2026-08-21,2026,68.4,66.6,5.4,Failure,Acquired (purchase & assumption),PA,Savings institution,DIF
+4119,NANO BANC,"IRVINE, CA",CA,2026-09-25,2026,736.2,685.8,114.1,Failure,Acquired (purchase & assumption),PA,State member bank,DIF
+4120,UNITED FIDELITY BANK FSB,"EVANSVILLE, IN",IN,2026-11-27,2026,5915.5,5369.7,,Failure,Acquired (purchase & assumption),PA,Savings bank,DIF
