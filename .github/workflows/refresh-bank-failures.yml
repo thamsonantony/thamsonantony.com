@@ -17,13 +17,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Fetch FDIC and FRED data
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # optional; without it rates.csv may go stale
         run: python scripts/bank_failures/fetch_data.py projects/bank-failures/data
 
       - name: Commit if the data changed

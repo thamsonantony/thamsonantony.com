@@ -6,14 +6,22 @@ Pulls three public sources and writes small CSV files the page reads:
   * FDIC BankFind summary API   -> industry.csv  (industry totals per year)
   * FRED (St. Louis Fed)        -> rates.csv     (monthly rates + recessions)
 
+FRED: set FRED_API_KEY (free key from fred.stlouisfed.org) to use the official
+API. Without it the script falls back to the fredgraph.csv download, which FRED
+now often blocks from scripts; if FRED fails either way, the previous rates.csv
+is kept and the FDIC files are still refreshed.
+
 Standard library only, so it runs on a bare GitHub Actions runner.
 Usage: python scripts/bank_failures/fetch_data.py [output_dir]
 """
 import csv
 import io
 import json
+import os
+import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +51,7 @@ def get(url, tries=4):
         except Exception as e:  # network hiccup: back off and retry
             if i == tries - 1:
                 raise
-            print(f"retry {i + 1} for {url}: {e}", file=sys.stderr)
+            print(f"retry {i + 1} for {re.sub(r'api_key=[^&]+', 'api_key=***', url)}: {e}", file=sys.stderr)
             time.sleep(5 * (i + 1))
 
 
@@ -95,13 +103,28 @@ def failures():
     return rows
 
 
+def fred_monthly(sid):
+    """One FRED series as {"YYYY-MM-01": monthly average}."""
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        q = urllib.parse.urlencode({"series_id": sid, "api_key": key, "file_type": "json",
+                                    "frequency": "m", "aggregation_method": "avg"})
+        obs = json.loads(get(f"https://api.stlouisfed.org/fred/series/observations?{q}"))["observations"]
+        return {o["date"]: num(o["value"]) for o in obs}  # missing values are "."
+    # No key: fredgraph.csv answers 403 when asked to aggregate (fq/fam), so take
+    # the native daily/weekly/monthly series and average it into months here.
+    rd = csv.reader(io.StringIO(get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}")))
+    next(rd)
+    buckets = {}
+    for d, v in rd:
+        x = num(v)
+        if d and x is not None:
+            buckets.setdefault(d[:7] + "-01", []).append(x)
+    return {m: sum(xs) / len(xs) for m, xs in buckets.items()}
+
+
 def rates():
-    series = {}
-    for sid, col in FRED_SERIES:
-        text = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&fq=Monthly&fam=avg")
-        rd = csv.reader(io.StringIO(text))
-        next(rd)
-        series[col] = {d: num(v) for d, v in rd if d}
+    series = {col: fred_monthly(sid) for sid, col in FRED_SERIES}
     last_ff = max(d for d, v in series["fed_funds"].items() if v is not None)
     months = sorted(m for m in set().union(*[s.keys() for s in series.values()]) if "1954-07-01" <= m <= last_ff)
     rows = []
@@ -141,7 +164,17 @@ def industry():
 
 
 if __name__ == "__main__":
-    f, r, i = failures(), rates(), industry()
+    f = failures()
+    try:
+        r = rates()
+    except Exception as e:
+        if not (OUT / "rates.csv").exists():
+            raise
+        # FRED blocked or down: keep the last good rates.csv so the FDIC data still refreshes.
+        print(f"::warning::FRED download failed ({e}); kept the previous rates.csv")
+        with open(OUT / "rates.csv", newline="") as fh:
+            r = list(csv.reader(fh))[1:]
+    i = industry()
     meta = {
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "latest_failure": f[-1][4] if f else None,
